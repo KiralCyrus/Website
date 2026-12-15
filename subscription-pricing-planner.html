@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Subscription Pricing Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Research subscription package costs and recommend shared-access selling prices for 3, 6 and 12 months, with warranty terms, break-even, margin and savings.">
+<style>
+:root{
+  --bg:#f5f6f8;--surface:#fff;--surface2:#eef1f5;--text:#14181f;--muted:#4a5565;--border:#c5ccd6;
+  --accent:#0b5cad;--accent-text:#fff;--accent-soft:#e3eefa;
+  --good:#0a6b3a;--good-bg:#e2f4e9;--warn:#8a4b00;--warn-bg:#fff0d6;--bad:#a4161a;--bad-bg:#fde6e6;--info:#1b4f8f;--info-bg:#e6effa;
+  --focus:#c25e00;--radius:10px;--shadow:0 1px 2px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1318;--surface:#181e26;--surface2:#212935;--text:#eaeef4;--muted:#aab4c3;--border:#3a4556;
+  --accent:#6cb2ff;--accent-text:#06192e;--accent-soft:#1a2c44;
+  --good:#6fd79a;--good-bg:#12301f;--warn:#ffc46b;--warn-bg:#3a2a0c;--bad:#ff9a9d;--bad-bg:#3d1618;--info:#9cc7ff;--info-bg:#162a44;--focus:#ffb454;--shadow:none}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:var(--accent-text);padding:.6rem 1rem;z-index:100}
+.skip:focus{left:8px;top:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.app-head{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;align-items:flex-end;padding:1rem clamp(.75rem,3vw,2rem) .5rem;max-width:1200px;margin:0 auto}
+h1{font-size:clamp(1.25rem,3.5vw,1.7rem);margin:0}
+.sub{margin:.15rem 0 0;color:var(--muted);font-size:.95rem}
+.head-meta{font-size:.85rem;color:var(--muted)}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+[role=tablist]{display:flex;gap:.25rem;max-width:1200px;margin:0 auto;padding:.4rem clamp(.5rem,3vw,2rem) 0;overflow-x:auto;scrollbar-width:thin}
+[role=tab]{flex:1 0 auto;min-height:46px;padding:.55rem 1rem;border:1px solid var(--border);border-bottom:none;border-radius:var(--radius) var(--radius) 0 0;background:var(--surface2);color:var(--text);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+[role=tab][aria-selected=true]{background:var(--surface);border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+main{max-width:1200px;margin:0 auto;padding:1rem clamp(.75rem,3vw,2rem) 4rem}
+[role=tabpanel]{outline:none}
+[role=tabpanel][hidden]{display:none}
+h2{font-size:1.25rem;margin:.2rem 0 .6rem}
+h3{font-size:1.05rem;margin:0 0 .5rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin:0 0 1rem;box-shadow:var(--shadow)}
+.grid{display:grid;gap:.75rem 1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.grid.cols2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.field label,.field .lbl{font-weight:600;font-size:.92rem}
+.req-mark{color:var(--bad)}
+input[type=text],input[type=number],input[type=url],input[type=date],select,textarea{width:100%;min-height:44px;padding:.5rem .65rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}
+textarea{min-height:5rem;resize:vertical}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.check{display:flex;gap:.6rem;align-items:flex-start;min-height:44px;padding:.3rem 0}
+.check input{width:22px;height:22px;margin-top:.15rem;flex:none}
+.hint{font-size:.82rem;color:var(--muted);margin:0}
+.err{font-size:.85rem;color:var(--bad);font-weight:600;margin:0}
+.err[hidden]{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.btn.big{min-height:56px;padding:.75rem 1.6rem;font-size:1.1rem;box-shadow:0 2px 8px rgba(11,92,173,.35)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.row.end{justify-content:flex-end}
+.badge{display:inline-block;padding:.05rem .5rem;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+.b-verified{color:var(--good);background:var(--good-bg)}
+.b-assumption,.b-unknown,.b-unsourced{color:var(--warn);background:var(--warn-bg)}
+.b-bad{color:var(--bad);background:var(--bad-bg)}
+.b-info{color:var(--info);background:var(--info-bg)}
+.banner{border:2px solid;border-radius:var(--radius);padding:.8rem 1rem;margin:0 0 1rem}
+.banner.ok{border-color:var(--good);background:var(--good-bg);color:var(--text)}
+.banner.no{border-color:var(--bad);background:var(--bad-bg);color:var(--text)}
+.banner.mid{border-color:var(--warn);background:var(--warn-bg);color:var(--text)}
+.banner strong{display:block;margin-bottom:.15rem}
+.status{border-left:5px solid var(--info);background:var(--info-bg);padding:.6rem .8rem;border-radius:6px;margin:.75rem 0}
+.status.bad{border-color:var(--bad);background:var(--bad-bg)}
+.status.good{border-color:var(--good);background:var(--good-bg)}
+.status.warn{border-color:var(--warn);background:var(--warn-bg)}
+.spin{display:inline-block;width:1em;height:1em;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-.15em;margin-right:.4rem}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:var(--border)}}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border-bottom:1px solid var(--border);padding:.45rem .5rem;text-align:left;vertical-align:top}
+th{background:var(--surface2);font-size:.82rem;text-transform:uppercase;letter-spacing:.02em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.pref td{background:var(--accent-soft)}
+.price-cards{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:1rem}
+.pcard{background:var(--surface);border:1px solid var(--border);border-top:5px solid var(--accent);border-radius:var(--radius);padding:1rem}
+.pcard h3{display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+.big-price{font-size:2rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.monthly{color:var(--muted);margin:.1rem 0 .6rem}
+dl.kv{margin:.5rem 0;display:grid;grid-template-columns:1fr auto;gap:.25rem .75rem;font-size:.92rem}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+ul.tight{margin:.3rem 0;padding-left:1.2rem}
+ul.tight li{margin:.2rem 0}
+details{margin:.5rem 0}
+summary{cursor:pointer;font-weight:600;min-height:32px;padding:.25rem 0}
+pre.brief,textarea.mono{font:.82rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.addon-row{display:grid;grid-template-columns:1fr 110px auto;gap:.5rem;align-items:end;margin-bottom:.6rem}
+@media (max-width:560px){.addon-row{grid-template-columns:1fr 90px}.addon-row .btn{grid-column:1/-1}}
+.qcard{display:grid;gap:.5rem;grid-template-columns:1fr auto;align-items:start}
+@media (max-width:640px){.qcard{grid-template-columns:1fr}}
+.small{font-size:.85rem;color:var(--muted)}
+a{color:var(--accent)}
+.seg{display:flex;gap:.5rem;flex-wrap:wrap}
+.seg label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.3rem .8rem;border:1px solid var(--border);border-radius:999px;cursor:pointer;background:var(--surface2)}
+.seg input{width:18px;height:18px}
+.seg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+#toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:.6rem 1rem;border-radius:8px;max-width:92vw;z-index:50}
+#toast[hidden]{display:none}
+@media print{.tabs-wrap,.btn{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app-head">
+  <div>
+    <h1>Subscription Pricing Planner</h1>
+    <p class="sub">Research package costs, then recommend shared-access selling prices with warranty terms.</p>
+  </div>
+  <div class="head-meta"><span id="saveState" role="status"></span></div>
+</header>
+<div class="tabs-wrap">
+  <div role="tablist" aria-label="Planner sections" id="tablist">
+    <button role="tab" id="tab-research" aria-controls="panel-research" aria-selected="true" data-tab="research">Research</button>
+    <button role="tab" id="tab-costs" aria-controls="panel-costs" aria-selected="false" tabindex="-1" data-tab="costs">Costs &amp; Add-ons</button>
+    <button role="tab" id="tab-pricing" aria-controls="panel-pricing" aria-selected="false" tabindex="-1" data-tab="pricing">Pricing &amp; Warranty</button>
+    <button role="tab" id="tab-quotes" aria-controls="panel-quotes" aria-selected="false" tabindex="-1" data-tab="quotes">Saved Quotes</button>
+  </div>
+</div>
+<main id="main">
+  <section id="panel-research" role="tabpanel" aria-labelledby="tab-research" tabindex="-1"></section>
+  <section id="panel-costs" role="tabpanel" aria-labelledby="tab-costs" tabindex="-1" hidden></section>
+  <section id="panel-pricing" role="tabpanel" aria-labelledby="tab-pricing" tabindex="-1" hidden></section>
+  <section id="panel-quotes" role="tabpanel" aria-labelledby="tab-quotes" tabindex="-1" hidden></section>
+</main>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= constants & helpers ================= */
+var SCHEMA_RESEARCH='subscription-research/1';
+var FORMAT='subscription-quotes/1';
+var KEYS={quotes:'subq.v1.quotes',draft:'subq.v1.draft',ui:'subq.v1.ui'};
+var TERMS=[3,6,12];
+var CLASSES=[
+  ['unclear','Not determined / unclear'],
+  ['resale-authorized','Commercial resale expressly authorized by the provider'],
+  ['member-sharing-permitted','Sharing permitted only with eligible members (e.g. same household / invited members)'],
+  ['sharing-restricted','Sharing restricted (limited to the account holder’s own use)'],
+  ['resale-prohibited','Resale or commercial sharing prohibited']
+];
+var STATUS_OPTS=[['unknown','Unknown'],['assumption','Assumption'],['verified','Verified (needs source link + date)']];
+
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function h(tag,attrs){
+  var e=document.createElement(tag);
+  if(attrs){Object.keys(attrs).forEach(function(k){
+    var v=attrs[k]; if(v==null||v===false)return;
+    if(k==='class')e.className=v;
+    else if(k==='text')e.textContent=v;
+    else if(k.indexOf('on')===0&&typeof v==='function')e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,'');
+    else e.setAttribute(k,v);
+  });}
+  for(var i=2;i<arguments.length;i++)add(e,arguments[i]);
+  return e;
+}
+function add(e,k){
+  if(k==null||k===false)return;
+  if(Array.isArray(k)){k.forEach(function(x){add(e,x)});return}
+  e.append(k.nodeType?k:document.createTextNode(String(k)));
+}
+function uid(){return 'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function pad(n){return (n<10?'0':'')+n}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function nowISO(){return new Date().toISOString()}
+function isHttps(u){return typeof u==='string'&&/^https:\/\/[^\s/$.?#][^\s]*$/i.test(u.trim())}
+function isUrlLoose(u){return /^https?:\/\/[^\s/$.?#][^\s]*$/i.test(u)}
+function isDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;var d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s}
+function daysAgo(s){return Math.floor((new Date(today()+'T00:00:00Z')-new Date(s+'T00:00:00Z'))/864e5)}
+function num(v){if(v===''||v==null||typeof v==='boolean')return NaN;var n=Number(v);return isFinite(n)?n:NaN}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function getPath(o,p){return p.split('.').reduce(function(a,k){return a==null?undefined:a[k]},o)}
+function setPath(o,p,v){var ks=p.split('.'),a=o;for(var i=0;i<ks.length-1;i++){a=a[ks[i]];if(a==null)return false}a[ks[ks.length-1]]=v;return true}
+function link(url,text){return isHttps(url)?h('a',{href:url,target:'_blank',rel:'noopener noreferrer',text:text||url}):h('span',{text:text||url||'(no link)'})}
+function validCur(c){return typeof c==='string'&&/^[A-Za-z]{3}$/.test(c.trim())}
+function decimals(cur){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits}catch(e){return 2}}
+function money(v,cur){
+  if(!isFinite(v))return '—';
+  try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur}).format(v)}
+  catch(e){return v.toFixed(2)+' '+(cur||'')}
+}
+function pct(v){return isFinite(v)?(v*100).toFixed(1)+'%':'—'}
+function announce(t){var l=$('#live');l.textContent='';setTimeout(function(){l.textContent=t},30)}
+var toastT;
+function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;announce(t);clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},4500)}
+
+/* storage (may be unavailable) */
+var storage={ok:true,
+  get:function(k){try{var v=localStorage.getItem(k);return v==null?null:JSON.parse(v)}catch(e){this.ok=false;return null}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){this.ok=false;return false}}
+};
+
+/* ================= data model ================= */
+function blankQuote(){
+  var t=nowISO();
+  return {
+    id:uid(),name:'',createdAt:t,updatedAt:t,
+    req:{service:'',country:'',tier:'',url:'',sellCurrency:'',margin:25,
+      warrantyCoverage:'standard',warrantyCustomMonths:2,responseHours:24,replaceHours:72,addons:[]},
+    research:{state:'none',via:'',receivedAt:'',checkedOn:'',officialUrl:'',serviceEcho:'',facts:[],sources:[],notes:[],messages:[]},
+    sharing:{classification:'unclear',slots:'',slotsStatus:'unknown',summary:'',restrictions:'',quote:'',sourceUrl:'',checkedOn:'',confirmed:false},
+    costs:{providerCurrency:'',fx:'',fxStatus:'assumption',fxSource:'',fxDate:'',
+      plan:{name:'',periodMonths:1,introPrice:'',introPeriods:0,standardPrice:'',status:'unknown',sourceUrl:'',checkedOn:'',promoNotes:''},
+      tax:{rate:'',included:true,recoverable:false,status:'unknown'},
+      minCommitMonths:0,wholePeriods:true,slotsSold:1,occupancy:100,addons:{}},
+    seller:{feePct:3,feeFixed:'',supportPerMonth:'',increasePct:8,claimRatePct:1.5,refundSharePct:50,replacementCost:'',minDiscountPct:10,minMarginPct:10},
+    offers:[]
+  };
+}
+function blankAddonCost(){return {price:'',periodMonths:1,alloc:'customer',status:'unknown',sourceUrl:'',checkedOn:''}}
+function blankOffer(){return {id:uid(),name:'',url:'',price:'',currency:'',termMonths:1,fx:'',kind:'third-party',verified:false,checkedOn:'',notes:'',origin:'manual'}}
+
+function coerce(t,s){
+  if(t&&typeof t==='object'&&!Array.isArray(t)){var o={};Object.keys(t).forEach(function(k){o[k]=coerce(t[k],s&&typeof s==='object'?s[k]:undefined)});return o}
+  if(Array.isArray(t))return [];
+  if(typeof t==='number'){if(s===''||s==null||typeof s==='boolean')return t;var n=Number(s);return isFinite(n)?n:t}
+  if(typeof t==='boolean')return typeof s==='boolean'?s:t;
+  if(typeof s==='number'&&isFinite(s))return s;
+  return typeof s==='string'?s.slice(0,4000):t;
+}
+function oneOf(v,list,d){return list.indexOf(v)>=0?v:d}
+function strArr(a,max,len){return (Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'}).map(function(x){return x.slice(0,len||500)}).slice(0,max)}
+function safeId(v){return typeof v==='string'&&/^[\w-]{1,64}$/.test(v)?v:uid()}
+
+function normalizeQuote(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+  var d=blankQuote();
+  var q=coerce(d,raw);
+  q.id=safeId(raw.id);
+  q.createdAt=typeof raw.createdAt==='string'&&!isNaN(Date.parse(raw.createdAt))?raw.createdAt:d.createdAt;
+  q.updatedAt=typeof raw.updatedAt==='string'&&!isNaN(Date.parse(raw.updatedAt))?raw.updatedAt:d.updatedAt;
+  q.req.addons=(raw.req&&Array.isArray(raw.req.addons)?raw.req.addons:[]).slice(0,30).map(function(a){
+    a=a&&typeof a==='object'?a:{};
+    var qty=Math.round(Number(a.qty));
+    return {id:safeId(a.id),name:typeof a.name==='string'?a.name.slice(0,120):'',qty:isFinite(qty)&&qty>=1&&qty<=999?qty:1};
+  });
+  q.req.warrantyCoverage=oneOf(q.req.warrantyCoverage,['basic','standard','full','custom'],'standard');
+  q.sharing.classification=oneOf(q.sharing.classification,CLASSES.map(function(c){return c[0]}),'unclear');
+  var st=['unknown','assumption','verified'];
+  q.sharing.slotsStatus=oneOf(q.sharing.slotsStatus,st,'unknown');
+  q.costs.fxStatus=oneOf(q.costs.fxStatus,st,'assumption');
+  q.costs.plan.status=oneOf(q.costs.plan.status,st,'unknown');
+  q.costs.tax.status=oneOf(q.costs.tax.status,st,'unknown');
+  q.costs.providerCurrency=validCur(q.costs.providerCurrency)?q.costs.providerCurrency.trim().toUpperCase():'';
+  q.req.sellCurrency=validCur(q.req.sellCurrency)?q.req.sellCurrency.trim().toUpperCase():'';
+  q.costs.addons={};
+  var rc=raw.costs&&raw.costs.addons&&typeof raw.costs.addons==='object'?raw.costs.addons:{};
+  q.req.addons.forEach(function(a){
+    var c=coerce(blankAddonCost(),rc[a.id]);
+    c.status=oneOf(c.status,st,'unknown');c.alloc=oneOf(c.alloc,['customer','account'],'customer');
+    q.costs.addons[a.id]=c;
+  });
+  q.offers=(Array.isArray(raw.offers)?raw.offers:[]).slice(0,30).map(function(o){
+    var c=coerce(blankOffer(),o);c.id=safeId(o&&o.id);
+    c.kind=oneOf(c.kind,['official','third-party'],'third-party');c.origin=oneOf(c.origin,['manual','research'],'manual');
+    c.currency=validCur(c.currency)?c.currency.trim().toUpperCase():'';
+    return c;
+  });
+  var rr=raw.research&&typeof raw.research==='object'?raw.research:{};
+  q.research.state=oneOf(rr.state,['none','received'],'none');
+  q.research.facts=(Array.isArray(rr.facts)?rr.facts:[]).slice(0,80).map(function(f){f=f||{};return {
+    label:String(f.label||'').slice(0,160),value:String(f.value==null?'':f.value).slice(0,400),
+    status:oneOf(f.status,st,'unknown'),sourceUrl:isHttps(f.sourceUrl)?f.sourceUrl:'',checkedOn:isDate(f.checkedOn)?f.checkedOn:''}});
+  q.research.sources=(Array.isArray(rr.sources)?rr.sources:[]).slice(0,40).filter(function(s){return s&&isHttps(s.url)}).map(function(s){
+    return {url:s.url,title:String(s.title||'').slice(0,200),checkedOn:isDate(s.checkedOn)?s.checkedOn:''}});
+  q.research.notes=strArr(rr.notes,40,600);
+  q.research.messages=(Array.isArray(rr.messages)?rr.messages:[]).slice(0,60).map(function(m){m=m||{};return {level:oneOf(m.level,['info','warn','bad'],'info'),text:String(m.text||'').slice(0,500)}});
+  if(!isDate(q.research.checkedOn))q.research.checkedOn='';
+  if(!isHttps(q.research.officialUrl))q.research.officialUrl='';
+  return q;
+}
+
+var state=blankQuote();
+var quotes=[];
+var undoSnap=null;
+var ui={tab:'research',term:12};
+var lastCalc=null;
+
+/* ================= calculation engine (pure, local) ================= */
+function effStatus(status,url,date){
+  if(status==='verified')return (isHttps(url)&&isDate(date))?'verified':'unsourced';
+  if(status==='assumption')return 'assumption';
+  return 'unknown';
+}
+var STAT_TEXT={verified:'Verified',unsourced:'Verified? needs source link + date',assumption:'Assumption',unknown:'Unknown / unset'};
+function badge(eff){
+  var icon=eff==='verified'?'✓ ':'⚠ ';
+  return h('span',{class:'badge b-'+eff,text:icon+STAT_TEXT[eff]});
+}
+
+function itemCost(T,o){
+  /* cost of covering T months for one item, in provider currency, before tax */
+  if(o.P===0)return o.std*o.qty;
+  var months=Math.max(T,o.minCommit||0);
+  var n=o.whole?Math.ceil(months/o.P-1e-9):months/o.P;
+  var cost=0,i=1,rem=n;
+  while(rem>1e-9){
+    var take=Math.min(1,rem);
+    var pr=(o.introN>0&&i<=o.introN&&o.intro!=null)?o.intro:o.std;
+    cost+=pr*take;rem-=take;i++;
+  }
+  return cost*o.qty;
+}
+function stepFor(p){var mag=Math.pow(10,Math.floor(Math.log10(p)));return mag/2}
+function charmUp(p,dec){
+  if(!(p>0))return 0;
+  var unit=Math.pow(10,-dec),step=Math.max(stepFor(p),unit*10);
+  var r=Math.ceil(p/step-1e-9)*step-unit;
+  if(r<p-1e-9)r+=step;
+  return +r.toFixed(dec);
+}
+function charmDown(p,dec){
+  if(!(p>0))return 0;
+  var unit=Math.pow(10,-dec),step=Math.max(stepFor(p),unit*10);
+  var r=Math.ceil(p/step-1e-9)*step-unit;
+  while(r>p+1e-9)r-=step;
+  return +r.toFixed(dec);
+}
+function warrantyOptions(q,T){
+  var o=[{key:'basic',label:'Basic',months:1},{key:'standard',label:'Standard (half term)',months:Math.ceil(T/2)},{key:'full',label:'Full term',months:T}];
+  if(q.req.warrantyCoverage==='custom'){
+    var c=Math.round(num(q.req.warrantyCustomMonths));
+    if(c>=1)o.push({key:'custom',label:'Custom',months:Math.min(c,T)});
+  }
+  return o;
+}
+function sharingClearance(q){
+  var s=q.sharing,c=s.classification;
+  var sourced=isHttps(s.sourceUrl)&&isDate(s.checkedOn);
+  if(c==='resale-authorized'){
+    return sourced?{ok:true,level:'ok',title:'Commercial resale authorization recorded',text:'The provider’s terms are recorded as authorizing resale. Keep the written authorization and re-check it before each sale.'}
+      :{ok:false,level:'mid',title:'Resale authorization is not sourced',text:'Resale is marked authorized but no source link and date are recorded. Add the official terms link before offering anything.'};
+  }
+  if(c==='member-sharing-permitted'){
+    if(!sourced)return {ok:false,level:'mid',title:'Member sharing is not sourced',text:'Add the source link and date for the sharing terms (Research tab) before offering anything.'};
+    if(!s.confirmed)return {ok:false,level:'mid',title:'Not cleared: eligibility not confirmed',text:'The provider permits sharing only with eligible members. This is not a resale licence. Confirm that every customer genuinely qualifies as an eligible member (Research tab) or treat these figures as a model only.'};
+    return {ok:true,level:'ok',title:'Cleared for eligible-member sharing only',text:'Valid only for customers who genuinely qualify as eligible members under the provider’s terms. Profiles or simultaneous streams are not resale licences.'};
+  }
+  if(c==='sharing-restricted'||c==='resale-prohibited')return {ok:false,level:'no',title:'Not cleared: provider restricts this',text:'The recorded terms restrict sharing or prohibit resale. Prices below are a financial model only. Do not offer this access.'};
+  return {ok:false,level:'no',title:'Not cleared: sharing/resale terms not determined',text:'Profiles and simultaneous streams are not resale licences. Until the terms are researched and recorded, prices below are a financial model only.'};
+}
+
+function calc(q){
+  var out={ok:false,errors:[],warnings:[],basis:[],terms:[],cur:'',provCur:'',fx:1,d:1};
+  var c=q.costs,s=q.seller,r=q.req,e=out.errors;
+  var sell=(r.sellCurrency||c.providerCurrency||'').toUpperCase();
+  var prov=(c.providerCurrency||r.sellCurrency||'').toUpperCase();
+  out.cur=sell;out.provCur=prov;
+  if(!sell)e.push('Set the provider currency (Costs & Add-ons) or a selling currency (Research).');
+  var fx=1;
+  if(sell&&prov&&sell!==prov){
+    fx=num(c.fx);
+    if(!(fx>0))e.push('Enter the exchange rate 1 '+prov+' = ? '+sell+' (Costs & Add-ons).');
+    out.basis.push({label:'Exchange rate '+prov+'→'+sell,eff:effStatus(c.fxStatus,c.fxSource,c.fxDate)});
+  }
+  out.fx=fx;
+  var std=num(c.plan.standardPrice);
+  if(!(std>=0))e.push('Enter the plan’s standard price per billing period (Costs & Add-ons).');
+  var P=num(c.plan.periodMonths);
+  if(!(P>=1&&Number.isInteger(P)))e.push('Billing period must be a whole number of months, 1 or more.');
+  var introN=num(c.plan.introPeriods);if(!(introN>=0))introN=0;
+  var intro=num(c.plan.introPrice);
+  if(introN>0&&!(intro>=0))e.push('Intro periods are set but the intro price is empty.');
+  var rate=num(c.tax.rate);
+  if(!isFinite(rate)){rate=0;out.warnings.push('Tax rate is not set; 0% is assumed.')}
+  var seats=num(c.slotsSold),occ=num(c.occupancy);
+  if(!(seats>=1&&Number.isInteger(seats)))e.push('Seats sold per account must be a whole number, 1 or more.');
+  if(!(occ>=1&&occ<=100))e.push('Occupancy must be between 1 and 100%.');
+  var avail=num(q.sharing.slots);
+  if(isFinite(avail)&&seats>avail)e.push('You plan to sell '+seats+' seats but only '+avail+' eligible member slot(s) are recorded.');
+  var mg=num(r.margin);if(r.margin==='')mg=25;var margin=mg/100;
+  if(!(margin>=0&&margin<0.9))e.push('Target margin must be between 0% and 90%.');
+  var feePct=num(s.feePct)/100;if(!(feePct>=0&&feePct<0.3))e.push('Payment fee % must be between 0 and 30.');
+  var inc=num(s.increasePct)/100;if(!(inc>=0&&inc<=1))e.push('Price-increase allowance must be between 0 and 100% per year.');
+  var claim=num(s.claimRatePct)/100;if(!(claim>=0&&claim<=0.5))e.push('Warranty claim rate must be between 0 and 50% per warranty month.');
+  var refShare=num(s.refundSharePct)/100;if(!(refShare>=0&&refShare<=1))e.push('Average refund share must be between 0 and 100%.');
+  var fixedFee=num(s.feeFixed);if(!isFinite(fixedFee))fixedFee=0;if(fixedFee<0)e.push('Fixed payment fee cannot be negative.');
+  var disc=num(s.minDiscountPct)/100;if(!(disc>=0&&disc<0.9))e.push('Target discount vs market must be between 0% and 90%.');
+  var minMargin=num(s.minMarginPct)/100;if(!(minMargin>=0&&minMargin<0.9))e.push('Minimum acceptable margin must be between 0% and 90%.');
+  var supportM=num(s.supportPerMonth);
+  var replC=num(s.replacementCost);
+
+  var addons=r.addons.map(function(a){
+    var ac=c.addons[a.id]||blankAddonCost();
+    var price=num(ac.price),per=num(ac.periodMonths);
+    if(!(price>=0))e.push('Enter a price for add-on “'+(a.name||'unnamed')+'” (use 0 if included).');
+    if(!(per>=0&&Number.isInteger(per)))e.push('Add-on “'+(a.name||'unnamed')+'”: billing period must be a whole number of months (0 = one-time).');
+    out.basis.push({label:'Add-on: '+(a.name||'unnamed'),eff:effStatus(ac.status,ac.sourceUrl,ac.checkedOn)});
+    return {a:a,price:price,per:per,alloc:ac.alloc,qty:a.qty,eff:effStatus(ac.status,ac.sourceUrl,ac.checkedOn)};
+  });
+  var planEff=effStatus(c.plan.status,c.plan.sourceUrl,c.plan.checkedOn);
+  var taxEff=effStatus(c.tax.status,c.plan.sourceUrl,c.plan.checkedOn);
+  out.basis.unshift({label:'Plan price',eff:planEff},{label:'Tax treatment',eff:taxEff});
+  if(seats>1)out.basis.push({label:'Eligible member slots',eff:effStatus(q.sharing.slotsStatus,q.sharing.sourceUrl,q.sharing.checkedOn)});
+  out.basis.push({label:'Seller costs, reserves & allowances',eff:'assumption'});
+  if(e.length)return out;
+
+  var d=seats*occ/100;out.d=d;
+  var incl=!!c.tax.included,rec=!!c.tax.recoverable;
+  var netF=incl?1/(1+rate/100):1,grossF=incl?1:1+rate/100;
+  var sTax=rec?netF:grossF;
+  var minCommit=num(c.minCommitMonths)||0;
+  var dec=decimals(sell);
+  var whole=!!c.wholePeriods;
+  var planArgs=function(w,mc){return {P:P,intro:isFinite(intro)?intro:null,introN:introN,std:std,qty:1,whole:w,minCommit:mc}};
+
+  var directVerified=planEff==='verified'&&taxEff==='verified'&&addons.every(function(x){return x.eff==='verified'})&&(fx===1||effStatus(c.fxStatus,c.fxSource,c.fxDate)==='verified');
+
+  /* comparable offers, normalised to selling currency */
+  var comps=[];
+  q.offers.forEach(function(o){
+    var p=num(o.price),tm=num(o.termMonths);
+    if(!(p>=0)||!(tm>=1)||!o.name){return}
+    var cur=(o.currency||sell).toUpperCase(),f;
+    if(cur===sell)f=1;else if(cur===prov)f=fx;else f=num(o.fx);
+    if(!(f>0)){out.warnings.push('Offer “'+o.name+'” is in '+cur+' and has no exchange rate to '+sell+'; it was excluded.');return}
+    comps.push({name:o.name,url:o.url,monthly:p*f/tm,termMonths:tm,verified:!!o.verified&&isHttps(o.url)&&isDate(o.checkedOn),kind:o.kind});
+  });
+
+  TERMS.forEach(function(T){
+    var planAcct=itemCost(T,planArgs(whole,minCommit));
+    var addAcct=0,addCust=0,directAdd=0;
+    addons.forEach(function(x){
+      var cost=itemCost(T,{P:x.per,std:x.price,qty:x.qty,whole:whole&&x.per>0,introN:0,intro:null,minCommit:0});
+      var dcost=itemCost(T,{P:x.per,std:x.price,qty:x.qty,whole:false,introN:0,intro:null,minCommit:0});
+      directAdd+=dcost;
+      if(x.alloc==='account')addAcct+=cost;else addCust+=cost;
+    });
+    var planPart=fx*sTax*planAcct/d;
+    var addPart=fx*sTax*(addAcct/d+addCust);
+    var provider=planPart+addPart;
+    var directPlan=itemCost(T,planArgs(false,0));
+    var direct=fx*grossF*(directPlan+directAdd);
+
+    var cs=comps.map(function(k){return {name:k.name,url:k.url,price:k.monthly*T,scaled:k.termMonths!==T,verified:k.verified,kind:k.kind}});
+    var verif=cs.filter(function(k){return k.verified});
+    var directItem={name:'Official direct price (computed)',price:direct,verified:directVerified,scaled:false,computed:true};
+    var pool=verif.slice();if(directVerified)pool.push(directItem);
+    var basisPool,ceilBasis='none';
+    if(pool.length){basisPool=pool;ceilBasis='verified'}
+    else{basisPool=cs.concat([directItem]);ceilBasis='unverified'}
+    var best=basisPool.reduce(function(m,k){return !m||k.price<m.price?k:m},null);
+    var ceiling=best?best.price*(1-disc):null;
+
+    var opts=warrantyOptions(q,T).map(function(w){
+      var increase=provider*inc*T/12;
+      var support=isFinite(supportM)?supportM*T:0.05*provider;
+      var claimProb=Math.min(1,claim*w.months);
+      var replMonthly=isFinite(replC)?replC:provider/T;
+      var replacement=claimProb*replMonthly;
+      var F=provider+increase+support+replacement+fixedFee;
+      var pv=feePct+claimProb*refShare;
+      var o={key:w.key,label:w.label,months:w.months,claimProb:claimProb,
+        planPart:planPart,addPart:addPart,provider:provider,increase:increase,support:support,replacement:replacement,fixedFee:fixedFee,F:F,pv:pv,reasons:[]};
+      if(pv>=1){o.verdict='infeasible';o.reasons.push('Percentage fees and refund reserve are ≥ 100% of the price.');o.rec=NaN;return o}
+      o.breakEven=F/(1-pv);
+      var den=1-pv-margin;
+      o.marginPrice=den>0?F/den:NaN;
+      var cand=isFinite(o.marginPrice)?charmUp(o.marginPrice,dec):NaN;
+      var beCharm=charmUp(o.breakEven,dec);
+      if(!isFinite(cand)){
+        o.verdict='infeasible';o.rec=beCharm;
+        o.reasons.push('Target margin plus fees and refund reserve reach 100% of the price, so no price can meet the target. Lower the margin or the percentage costs.');
+      }else if(ceiling==null){
+        o.rec=cand;o.verdict='unassessed';
+        o.reasons.push('No comparable offers are recorded, so competitiveness cannot be judged. Add the official direct price or other offers (Costs & Research tabs).');
+      }else if(cand<=ceiling+1e-9){
+        o.rec=cand;o.verdict='ok';
+      }else{
+        var alt=charmDown(ceiling,dec);
+        var P2=alt,fee2=P2*feePct+fixedFee,res2=P2*claimProb*refShare;
+        var prof2=P2-(provider+increase+support+replacement)-fee2-res2;
+        var m2=prof2/P2;
+        if(alt>0&&prof2>0&&m2>=minMargin){
+          o.rec=alt;o.verdict='thin';
+          o.reasons.push('Price held to the competitive ceiling ('+money(ceiling,sell)+'); margin is below the '+(margin*100).toFixed(0)+'% target.');
+        }else{
+          o.rec=cand;o.verdict='infeasible';
+          o.reasons.push('Break-even '+money(o.breakEven,sell)+' and the target-margin price '+money(cand,sell)+' exceed the competitive ceiling '+money(ceiling,sell)+' ('+(ceilBasis==='verified'?'best verified comparable':'unverified comparable')+' '+money(best.price,sell)+' less '+(disc*100).toFixed(0)+'%).');
+          o.reasons.push('Provider cost per customer is '+money(provider/T,sell)+'/month versus a market price of '+money(best.price/T,sell)+'/month.');
+          o.reasons.push('Ways to close the gap: share more eligible seats per account, shorten whole-period rounding, cut the warranty, add-ons or support allowance, or accept a thinner margin.');
+        }
+      }
+      if(ceilBasis==='unverified')o.reasons.push('Competitiveness is judged against an unverified market price; verify prices before relying on it.');
+      var P3=o.rec;
+      o.fee=P3*feePct+fixedFee;
+      o.refundReserve=P3*claimProb*refShare;
+      o.profit=P3-(provider+increase+support+replacement)-o.fee-o.refundReserve;
+      o.margin=o.profit/P3;
+      o.profitIfUnused=o.profit+increase+replacement+o.refundReserve;
+      o.monthly=P3/T;
+      o.saveDirect=isFinite(direct)?{amt:direct-P3,pct:(direct-P3)/direct,verified:directVerified}:null;
+      var bv=verif.concat(directVerified?[directItem]:[]).reduce(function(m,k){return !m||k.price<m.price?k:m},null);
+      o.saveBest=bv?{amt:bv.price-P3,pct:(bv.price-P3)/bv.price,name:bv.name,scaled:bv.scaled}:null;
+      return o;
+    });
+    out.terms.push({T:T,planAcct:planAcct,direct:direct,directVerified:directVerified,comps:cs,best:best,ceiling:ceiling,ceilBasis:ceilBasis,options:opts});
+  });
+
+  if(whole&&P>1)out.warnings.push('Whole billing periods are charged: a '+P+'-month billing period makes terms that are not multiples of '+P+' months cost more.');
+  if(introN>0)out.warnings.push('Intro price applies only to the first '+introN+' billing period(s); renewal price is used afterwards.');
+  if(minCommit>0)out.warnings.push('Minimum commitment of '+minCommit+' months is applied to the provider cost.');
+  out.ok=true;
+  return out;
+}
+
+/* ================= risks ================= */
+function buildRisks(q,res){
+  var L=[];
+  var cl=sharingClearance(q);
+  if(!cl.ok)L.push({sev:'bad',text:'Sharing/resale is not cleared: '+cl.text});
+  if(res&&res.ok){
+    var assumed=res.basis.filter(function(b){return b.eff!=='verified'});
+    if(assumed.length)L.push({sev:'warn',text:'Unverified inputs affect the result: '+assumed.map(function(b){return b.label}).join(', ')+'.'});
+    res.warnings.forEach(function(w){L.push({sev:'warn',text:w})});
+    var s=q.seller;
+    L.push({sev:'info',text:'Price-increase allowance ('+s.increasePct+'% per year) is an assumption, not a published provider change. A larger increase, or a plan being withdrawn, would reduce profit.'});
+    L.push({sev:'info',text:'Warranty reserve assumes '+s.claimRatePct+'% claim probability per warranty month and a '+s.refundSharePct+'% average refund share. Real claim rates may differ.'});
+    if(num(q.costs.slotsSold)>1)L.push({sev:'warn',text:'Sharing one account across '+q.costs.slotsSold+' customers at '+q.costs.occupancy+'% occupancy: empty seats or churn raise the cost per customer, and one suspension affects every customer on the account.'});
+    L.push({sev:'info',text:'Provider account suspension or a terms change can strand prepaid months; the full access period is funded in advance but is not guaranteed by the provider.'});
+    if(res.fx!==1)L.push({sev:'warn',text:'Currency risk: costs are converted at a fixed rate ('+res.fx+'). Movement in the exchange rate changes your margin; no FX buffer is included.'});
+    if(!q.costs.tax.recoverable&&!q.costs.tax.included)L.push({sev:'info',text:'Tax is added on top of the provider price and treated as a non-recoverable cost.'});
+    L.push({sev:'info',text:'Chargebacks, disputes and customer-currency conversion fees are not modelled.'});
+  }
+  if(q.research.checkedOn&&daysAgo(q.research.checkedOn)>30)L.push({sev:'warn',text:'Research was checked '+daysAgo(q.research.checkedOn)+' days ago ('+q.research.checkedOn+'). Re-check prices and terms before selling.'});
+  if(q.research.state==='none')L.push({sev:'warn',text:'No research has been imported for this quote. All figures were entered manually.'});
+  return L;
+}
+
+/* ================= forms: fields, binding, validation ================= */
+function fieldEl(spec){
+  var id='f-'+spec.path.replace(/[^\w]/g,'-')+(spec.idSuffix?'-'+spec.idSuffix:'');
+  var wrap=h('div',{class:'field'+(spec.cls?' '+spec.cls:''),'data-wrap':spec.path});
+  var ctl;
+  if(spec.type==='select'){
+    ctl=h('select',{id:id},spec.options.map(function(o){return h('option',{value:o[0],text:o[1]})}));
+  }else if(spec.type==='textarea'){
+    ctl=h('textarea',{id:id,rows:spec.rows||3,maxlength:spec.max||4000,placeholder:spec.placeholder});
+  }else if(spec.type==='checkbox'){
+    ctl=h('input',{id:id,type:'checkbox'});
+    var row=h('div',{class:'check'},ctl,h('label',{for:id,text:spec.label}));
+    wrap.append(row);
+    if(spec.hint)wrap.append(h('p',{class:'hint',id:id+'-hint',text:spec.hint}));
+    finishControl(ctl,spec,id,wrap);
+    return wrap;
+  }else{
+    ctl=h('input',{id:id,type:spec.type||'text',placeholder:spec.placeholder,min:spec.min,max:spec.max,step:spec.step||(spec.type==='number'?'any':null),
+      autocomplete:spec.autocomplete||'off',inputmode:spec.inputmode,maxlength:spec.type==='number'?null:(spec.max||200),spellcheck:spec.type==='text'?'false':null});
+  }
+  var lab=h('label',{for:id},spec.label,spec.required?h('span',{class:'req-mark','aria-hidden':'true',text:' *'}):null,spec.required?h('span',{class:'sr-only',text:' (required)'}):null);
+  wrap.append(lab,ctl);
+  if(spec.hint)wrap.append(h('p',{class:'hint',id:id+'-hint',text:spec.hint}));
+  finishControl(ctl,spec,id,wrap);
+  return wrap;
+}
+function finishControl(ctl,spec,id,wrap){
+  var err=h('p',{class:'err',id:id+'-err',hidden:true});
+  wrap.append(err);
+  var desc=[];if(spec.hint)desc.push(id+'-hint');desc.push(id+'-err');
+  ctl.setAttribute('aria-describedby',desc.join(' '));
+  if(spec.required)ctl.setAttribute('aria-required','true');
+  ctl.dataset.path=spec.path;
+  ctl._spec=spec;
+  var evt=(ctl.type==='checkbox'||ctl.tagName==='SELECT')?'change':'input';
+  if(spec.onchange)ctl.addEventListener('change',function(){spec.onchange()});
+  ctl.addEventListener(evt,function(){onField(ctl)});
+  if(evt==='input')ctl.addEventListener('blur',function(){validateCtl(ctl)});
+  var v=getPath(state,spec.path);
+  writeCtl(ctl,v);
+}
+function writeCtl(ctl,v){
+  if(ctl.type==='checkbox')ctl.checked=!!v;else ctl.value=v==null?'':String(v);
+}
+function readCtl(ctl){
+  if(ctl.type==='checkbox')return ctl.checked;
+  if(ctl.type==='number'){
+    if(ctl.value==='')return '';
+    var n=Number(ctl.value);return isFinite(n)?n:'';
+  }
+  return ctl.value;
+}
+function validateValue(spec,v){
+  var r=spec.rules||{};
+  var empty=(v===''||v==null);
+  if(r.required&&(empty||(typeof v==='string'&&!v.trim())))return 'This field is required.';
+  if(empty)return '';
+  if(spec.type==='number'){
+    if(typeof v!=='number'||!isFinite(v))return 'Enter a valid number.';
+    if(r.int&&!Number.isInteger(v))return 'Enter a whole number.';
+    if(r.min!=null&&v<r.min)return 'Must be '+r.min+' or more.';
+    if(r.max!=null&&v>r.max)return 'Must be '+r.max+' or less.';
+  }
+  if(r.url&&!isUrlLoose(String(v).trim()))return 'Enter a full web address starting with https://';
+  if(r.https&&!isHttps(String(v).trim()))return 'Must start with https:// (a source link).';
+  if(r.currency&&!validCur(String(v)))return 'Use a 3-letter currency code, e.g. USD.';
+  if(r.date&&!isDate(String(v)))return 'Use the format YYYY-MM-DD.';
+  if(r.date&&isDate(String(v))&&String(v)>today())return 'The date cannot be in the future.';
+  if(r.cross){var m=r.cross(state);if(m)return m}
+  return '';
+}
+function validateCtl(ctl){
+  var spec=ctl._spec;if(!spec)return '';
+  var v=ctl.type==='number'&&ctl.value!==''&&!isFinite(Number(ctl.value))?'x':readCtl(ctl);
+  if(ctl.type==='number'&&ctl.validity&&ctl.validity.badInput)v='x';
+  var m=validateValue(spec,v);
+  var err=document.getElementById(ctl.id+'-err');
+  if(err){err.textContent=m;err.hidden=!m}
+  if(m)ctl.setAttribute('aria-invalid','true');else ctl.removeAttribute('aria-invalid');
+  return m;
+}
+var saveTimer;
+function onField(ctl){
+  var spec=ctl._spec;
+  var v=readCtl(ctl);
+  if(spec.upper&&typeof v==='string'){v=v.toUpperCase();if(ctl.value!==v)ctl.value=v}
+  setPath(state,spec.path,v);
+  validateCtl(ctl);
+  if(spec.rerender)spec.rerender();
+  syncControls();
+  touch();
+}
+function touch(){
+  state.updatedAt=nowISO();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveDraft,350);
+  refreshDerived();
+}
+function saveDraft(){
+  var ok=storage.set(KEYS.draft,state);
+  updateSaveState(ok);
+}
+function updateSaveState(ok){
+  var el=$('#saveState');
+  if(ok===undefined)ok=storage.ok;
+  el.textContent=ok?'Draft saved locally in this browser':'Local saving unavailable here — use Export to keep your work';
+}
+function syncControls(root){
+  $$('[data-path]',root||document).forEach(function(c){
+    var v=getPath(state,c.dataset.path);
+    if(document.activeElement===c&&c.type!=='checkbox'&&c.tagName!=='SELECT')return;
+    writeCtl(c,v);
+  });
+}
+
+/* ================= tabs ================= */
+function showTab(name,focusPanel){
+  ui.tab=name;
+  $$('[role=tab]').forEach(function(t){
+    var on=t.dataset.tab===name;
+    t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;
+  });
+  $$('[role=tabpanel]').forEach(function(p){p.hidden=p.id!=='panel-'+name});
+  try{history.replaceState(null,'','#'+name)}catch(e){}
+  storage.set(KEYS.ui,{tab:name,term:ui.term});
+  if(name==='pricing')renderPricing();
+  if(name==='quotes')renderQuotes();
+  if(name==='costs')renderCosts();
+  if(focusPanel)$('#panel-'+name).focus();
+  window.scrollTo(0,0);
+}
+function initTabs(){
+  var tabs=$$('[role=tab]');
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){showTab(t.dataset.tab)});
+    t.addEventListener('keydown',function(e){
+      var n=null;
+      if(e.key==='ArrowRight')n=(i+1)%tabs.length;
+      else if(e.key==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;
+      else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;
+      if(n!=null){e.preventDefault();tabs[n].focus();showTab(tabs[n].dataset.tab)}
+    });
+  });
+  window.addEventListener('hashchange',function(){
+    var n=location.hash.slice(1);
+    if(['research','costs','pricing','quotes'].indexOf(n)>=0&&n!==ui.tab)showTab(n);
+  });
+}
+
+/* confirm-by-second-click helper (no blocking dialogs) */
+function armed(btn,armedText,fn){
+  var orig=btn.textContent,t;
+  btn.addEventListener('click',function(){
+    if(btn.dataset.armed==='1'){clearTimeout(t);btn.dataset.armed='';btn.textContent=orig;fn();return}
+    btn.dataset.armed='1';btn.textContent=armedText;announce(armedText+' — press again to confirm');
+    t=setTimeout(function(){btn.dataset.armed='';btn.textContent=orig},5000);
+  });
+}
+
+/* ================= RESEARCH TAB ================= */
+var host={promise:null,caps:null,downloads:null};
+var run={active:false,ctl:null,timer:null,start:0};
+
+function rf(path,label,extra){return fieldEl(Object.assign({path:path,label:label},extra||{}))}
+
+function buildResearchTab(){
+  var p=$('#panel-research');p.replaceChildren();
+  p.append(h('h2',{text:'Research request'}));
+  var form=h('form',{id:'reqForm',novalidate:true,'aria-label':'Research request',onsubmit:function(e){e.preventDefault();submitResearch()}});
+  var c1=h('div',{class:'card'});
+  c1.append(h('div',{class:'grid'},
+    rf('req.service','Service name',{required:true,rules:{required:true},placeholder:'e.g. a streaming, music or software service',max:100}),
+    rf('req.country','Country or region',{required:true,rules:{required:true},placeholder:'Any market, e.g. Germany, LATAM, Singapore',max:100}),
+    rf('req.tier','Package / subscription tier',{required:true,rules:{required:true},placeholder:'e.g. Family, Premium, Team',max:100})
+  ));
+  c1.append(h('div',{class:'grid',style:'margin-top:.75rem'},
+    rf('req.url','Official website URL (optional)',{type:'url',rules:{url:true},hint:'Leave blank and the research will look for the official regional website.',max:300,inputmode:'url'}),
+    rf('req.sellCurrency','Selling currency (optional)',{upper:true,rules:{currency:true},hint:'3-letter code. Blank = same as the provider’s currency.',max:3,placeholder:'e.g. USD'}),
+    rf('req.margin','Target profit margin (%)',{type:'number',min:0,max:90,rules:{min:0,max:90},hint:'Profit as a share of the selling price. Optional; default 25.'})
+  ));
+  form.append(c1);
+
+  var c2=h('div',{class:'card'},h('h3',{text:'Add-ons and quantities'}),
+    h('p',{class:'hint',text:'Optional. Name each add-on the customer needs and how many. Prices go in Costs & Add-ons.'}),
+    h('div',{id:'addonList'}),
+    h('button',{type:'button',class:'btn',id:'addAddon',onclick:function(){
+      if(state.req.addons.length>=30){toast('Add-on limit reached (30).');return}
+      var a={id:uid(),name:'',qty:1};state.req.addons.push(a);state.costs.addons[a.id]=blankAddonCost();
+      renderAddonList();touch();var last=$$('#addonList input[type=text]').pop();if(last)last.focus();
+    },text:'+ Add an add-on'}));
+  form.append(c2);
+
+  var c3=h('div',{class:'card'},h('h3',{text:'Warranty preferences (optional)'}),
+    h('div',{class:'grid'},
+      rf('req.warrantyCoverage','Preferred seller warranty',{type:'select',options:[['basic','Basic – 1 month'],['standard','Standard – half the term'],['full','Full term'],['custom','Custom months']],rerender:function(){applyConditionals();renderPricingIfVisible()}}),
+      rf('req.warrantyCustomMonths','Custom warranty months',{type:'number',min:1,max:12,step:1,rules:{int:true,min:1,max:12},cls:'cond-custom'}),
+      rf('req.responseHours','Support response time (hours)',{type:'number',min:1,max:720,rules:{min:1,max:720},hint:'How fast you acknowledge a claim.'}),
+      rf('req.replaceHours','Restore / replace within (hours)',{type:'number',min:1,max:2160,rules:{min:1,max:2160,cross:function(s){var a=num(s.req.responseHours),b=num(s.req.replaceHours);return (a>0&&b>0&&b<a)?'Must not be shorter than the response time.':''}},hint:'Deadline to restore or replace access before a refund is due.'})
+    ));
+  form.append(c3);
+
+  var sub=h('div',{class:'card',style:'border:2px solid var(--accent)'},
+    h('div',{class:'row'},
+      h('button',{type:'submit',class:'btn primary big',id:'btnSubmit'},'Submit for research'),
+      h('button',{type:'button',class:'btn',id:'btnStop',hidden:true,onclick:stopResearch},'Stop')),
+    h('p',{class:'hint',style:'margin-top:.5rem',text:'Submitting sends the service, region, tier and add-ons above to the research assistant that hosts this page, only if one is available. Nothing is sent otherwise.'}),
+    h('div',{id:'submitErrors',class:'status bad',role:'alert',hidden:true}),
+    h('div',{id:'capPanel',class:'status',role:'status'}),
+    h('div',{id:'researchStatus',class:'status',role:'status',hidden:true}),
+    h('details',{id:'liveBox',hidden:true},h('summary',{text:'Live response (raw text as received)'}),h('pre',{class:'brief',id:'liveText',style:'white-space:pre-wrap;max-height:16rem;overflow:auto'}))
+  );
+  form.append(sub);
+  p.append(form);
+
+  /* manual path */
+  var man=h('div',{class:'card'},h('h3',{text:'Research with any AI tool (works anywhere)'}),
+    h('p',{class:'small',text:'1) Copy the brief. 2) Run it in an AI assistant that can browse the web. 3) Paste the JSON it returns below. Imported values are only marked Verified when they carry a https source link and a date; everything else becomes an assumption.'}),
+    h('div',{class:'row'},
+      h('button',{type:'button',class:'btn',id:'btnCopyBrief',onclick:copyBrief,text:'Copy research brief'}),
+      h('button',{type:'button',class:'btn',onclick:function(){var d=$('#briefBox');d.open=!d.open;if(d.open)$('#briefText').value=buildBrief(state)},text:'Show brief'})),
+    h('details',{id:'briefBox'},h('summary',{text:'Research brief text'}),
+      h('textarea',{id:'briefText',class:'mono',readonly:true,rows:10,'aria-label':'Research brief'})),
+    h('div',{class:'field',style:'margin-top:.75rem'},
+      h('label',{for:'pasteRes',text:'Paste research result (JSON)'}),
+      h('textarea',{id:'pasteRes',class:'mono',rows:6,placeholder:'{ "schema": "subscription-research/1", ... }',maxlength:'1500000'}),
+      h('p',{class:'hint',id:'pasteHint',text:'Pasted content is treated as data. Review everything it fills in.'})),
+    h('div',{class:'row',style:'margin-top:.5rem'},
+      h('button',{type:'button',class:'btn primary',onclick:function(){applyPasted($('#pasteRes').value,'pasted')},text:'Apply pasted result'}),
+      h('button',{type:'button',class:'btn',onclick:function(){$('#resFile').click()}},'Load result file…'),
+      h('input',{type:'file',id:'resFile',accept:'.json,application/json,text/plain',class:'sr-only',tabindex:'-1','aria-hidden':'true',onchange:function(e){readFile(e.target.files[0],function(t){$('#pasteRes').value=t;applyPasted(t,'file')});e.target.value=''}})),
+    h('div',{id:'pasteStatus',class:'status',role:'status',hidden:true})
+  );
+  p.append(man);
+
+  p.append(h('div',{id:'resultsArea'}));
+  renderAddonList();
+  applyConditionals();
+  renderCaps();
+  renderResults();
+}
+function applyConditionals(){
+  var on=state.req.warrantyCoverage==='custom';
+  $$('.cond-custom').forEach(function(e){e.hidden=!on});
+}
+function renderAddonList(){
+  var box=$('#addonList');if(!box)return;box.replaceChildren();
+  if(!state.req.addons.length)box.append(h('p',{class:'small',text:'No add-ons. The package is researched on its own.'}));
+  state.req.addons.forEach(function(a,i){
+    var nm=fieldEl({path:'req.addons.'+i+'.name',label:'Add-on '+(i+1)+' name',max:100,placeholder:'e.g. extra member, 4K upgrade'});
+    var qt=fieldEl({path:'req.addons.'+i+'.qty',label:'Qty',type:'number',min:1,max:999,step:1,rules:{required:true,int:true,min:1,max:999}});
+    var rm=h('button',{type:'button',class:'btn danger','aria-label':'Remove add-on '+(a.name||(i+1)),onclick:function(){
+      state.req.addons.splice(i,1);delete state.costs.addons[a.id];renderAddonList();renderCostsIfVisible();touch();announce('Add-on removed');
+    },text:'Remove'});
+    box.append(h('div',{class:'addon-row'},nm,qt,rm));
+  });
+}
+
+/* ---- capability detection (never assumed) ---- */
+function withTimeout(p,ms,v){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(v)},ms)})])}
+function detectCaps(){
+  if(host.promise)return host.promise;
+  host.promise=(async function(){
+    /* 1. neutral, provider-independent bridge that any host can inject */
+    try{
+      var b=window.researchBridge;
+      if(b&&typeof b.research==='function'){
+        var ok=true,reason='';
+        if(typeof b.available==='function'){var a=await b.available();ok=(a===true)||!!(a&&a.ok===true);reason=(a&&a.reason)||''}
+        if(ok)return {direct:true,name:String(b.name||'host research bridge'),how:'window.researchBridge',run:function(brief,o){return b.research({brief:brief,schema:SCHEMA_RESEARCH,signal:o.signal,onProgress:o.onProgress})}};
+        return {direct:false,reason:reason||'The host research bridge reported that research is unavailable.'};
+      }
+    }catch(e){return {direct:false,reason:'The host research bridge failed its availability check.'}}
+    /* 2. optional adapter for the artifact viewer runtime this file may be hosted in */
+    try{
+      if(window.claude&&typeof window.claude.use==='function'){
+        var sample=await window.claude.use('sample');
+        if(!sample)return {direct:false,reason:'The hosting viewer does not allow research requests from this page.'};
+        var lim=null;try{lim=await sample.limits()}catch(e){}
+        if(lim&&lim.webSearch){
+          return {direct:true,name:'hosting viewer’s assistant (web search)',how:'viewer adapter',searchNote:'It searches the web but cannot open a specific URL, so the official site is located through search.',
+            run:function(brief,o){return sample.json(brief,{webSearch:true,modelTier:'complex',cache:false,signal:o.signal,onText:function(u){if(o.onProgress)o.onProgress(u.text)}})}};
+        }
+        return {direct:false,reason:'An assistant is reachable here, but web search is not offered. Without it the answer would come from memory instead of current official pages, so nothing is submitted.'};
+      }
+    }catch(e){return {direct:false,reason:'The hosting viewer did not provide a research connection.'}}
+    return {direct:false,reason:'No host research connection was found. This is normal when the file is opened on its own.'};
+  })().then(function(c){host.caps=c;renderCaps();return c});
+  return host.promise;
+}
+async function initDownloads(){
+  try{if(window.claude&&typeof window.claude.use==='function'){var d=await window.claude.use('downloads');if(d&&typeof d.save==='function')host.downloads=d}}catch(e){}
+}
+function renderCaps(){
+  var el=$('#capPanel');if(!el)return;
+  var c=host.caps;el.className='status';el.replaceChildren();
+  if(!c){el.append(h('span',{class:'spin','aria-hidden':'true'}),'Checking what this environment offers for research…');return}
+  if(c.direct){
+    el.classList.add('good');
+    el.append(h('strong',{text:'Direct research available: '}),c.name+'. ',c.searchNote||'','');
+  }else{
+    el.classList.add('warn');
+    el.append(h('strong',{text:'Direct research is not available here. '}),c.reason+' ','Use “Research with any AI tool” below; the Submit button will not pretend to send anything.');
+  }
+}
+function setStatus(kind,nodes){
+  var el=$('#researchStatus');el.hidden=false;el.className='status'+(kind?' '+kind:'');el.replaceChildren();add(el,nodes);
+  announce(el.textContent);
+}
+function tick(){
+  var s=Math.round((Date.now()-run.start)/1000);
+  var e=$('#elapsed');if(e)e.textContent=s+' s';
+}
+function setRunning(on){
+  run.active=on;
+  var b=$('#btnSubmit');b.disabled=on;b.textContent=on?'Research in progress…':'Submit for research';
+  $('#btnStop').hidden=!on;
+  if(on){run.start=Date.now();run.timer=setInterval(tick,1000)}else clearInterval(run.timer);
+}
+function validateRequest(){
+  var bad=[];
+  $$('#reqForm [data-path]').forEach(function(c){
+    if(c.closest('[hidden]'))return;
+    var m=validateCtl(c);if(m){var l=document.querySelector('label[for="'+c.id+'"]');bad.push({ctl:c,label:l?l.textContent.replace(/\s*\*|\s*\(required\)/g,'').trim():c.id,msg:m})}
+  });
+  var box=$('#submitErrors');box.replaceChildren();
+  if(bad.length){
+    box.hidden=false;
+    box.append(h('strong',{text:'Fix these before submitting:'}),h('ul',{class:'tight'},bad.map(function(b){
+      return h('li',null,h('a',{href:'#'+b.ctl.id,onclick:function(e){e.preventDefault();b.ctl.focus()}},b.label),': '+b.msg)})));
+    bad[0].ctl.focus();
+    return false;
+  }
+  box.hidden=true;return true;
+}
+async function submitResearch(){
+  if(run.active)return;
+  if(!validateRequest())return;
+  var caps=host.caps||await withTimeout(detectCaps(),20000,null);
+  if(!caps){setStatus('warn',[h('strong',{text:'Not submitted. '}),'The host did not answer the capability check within 20 seconds. Use the research brief below instead.']);return}
+  if(!caps.direct){
+    setStatus('warn',[h('strong',{text:'Not submitted. '}),caps.reason+' ','Nothing was sent. Copy the research brief and paste the result below.']);
+    $('#briefBox').open=true;$('#briefText').value=buildBrief(state);
+    return;
+  }
+  var brief=buildBrief(state);
+  run.ctl=new AbortController();
+  setRunning(true);
+  $('#liveBox').hidden=false;$('#liveText').textContent='';
+  setStatus('',[h('span',{class:'spin','aria-hidden':'true'}),'Submitted to ',caps.name,'. Researching official pages… ',h('span',{id:'elapsed',text:'0 s'}),'. This can take a few minutes; the host may ask for permission first.']);
+  try{
+    var result=await caps.run(brief,{signal:run.ctl.signal,onProgress:function(t){var l=$('#liveText');if(l)l.textContent=t}});
+    setRunning(false);
+    var res=ingestResearch(typeof result==='string'?parseResultText(result):result,'host');
+    setStatus(res.errors?'bad':'good',[h('strong',{text:'Research received. '}),res.summary]);
+  }catch(e){
+    setRunning(false);
+    var code=e&&e.code,msg;
+    if(code==='cancelled'||(e&&e.name==='AbortError'))msg='Research was stopped. Nothing was imported.';
+    else if(code==='not_granted')msg='The host did not allow this page to use the assistant (permission declined). Nothing was imported.';
+    else if(code==='rate_limited')msg='The host reports a usage or rate limit. Try again later, or use the research brief.';
+    else if(code==='invalid_json')msg='The assistant replied, but not with valid JSON. Nothing was imported. The raw reply is in “Live response”; you can try again or paste a corrected result below.';
+    else msg='Research failed'+(code?' ('+code+')':'')+': '+((e&&e.message)||'unknown error')+'. Nothing was imported.';
+    setStatus('bad',[h('strong',{text:'Not completed. '}),msg]);
+  }
+}
+function stopResearch(){if(run.ctl)run.ctl.abort()}
+
+function buildBrief(q){
+  var r=q.req;
+  var lines=[
+    'TASK: Research current official subscription pricing and sharing terms. Today’s date is '+today()+'.',
+    'Use live web search and read the official regional pages. Do not guess. If a value cannot be found, use null and status "unknown".',
+    '',
+    'REQUEST',
+    '- Service: '+(r.service||'(not given)'),
+    '- Country or region: '+(r.country||'(not given)'),
+    '- Package / tier: '+(r.tier||'(not given)'),
+    '- Add-ons (name x quantity): '+(r.addons.length?r.addons.map(function(a){return (a.name||'unnamed')+' x '+a.qty}).join('; '):'none'),
+    '- Official website hint: '+(r.url||'none given — find the official website for this country/region'),
+    '- Seller currency (context only): '+(r.sellCurrency||'not specified'),
+    '',
+    'FIND, WITH A SOURCE LINK AND THE DATE CHECKED FOR EACH ITEM',
+    '1. Package price per billing period in the local currency, billing period length, promotional/introductory price and how many periods it lasts, the renewal (standard) price, tax treatment (included or added, and rate), and any minimum commitment.',
+    '2. Price and billing period of each requested add-on, and any maximum quantity.',
+    '3. Sharing rules: the number of eligible member slots on this tier, who is eligible (e.g. same household), and what the terms say about sharing, reselling or commercial use. Profiles and simultaneous streams are NOT resale licences. Classify as one of: resale-authorized, member-sharing-permitted, sharing-restricted, resale-prohibited, unclear. Quote the relevant wording briefly.',
+    '4. Comparable offers a customer could buy instead: the official direct price and other publicly verifiable offers, with price, currency and term in months.',
+    '',
+    'RULES',
+    '- Prefer official regional pages. Use status "verified" only when you read the value on a cited https page today; otherwise "assumption" or "unknown".',
+    '- Every https URL must be a real page you used. Never invent links.',
+    '- Do not claim resale is allowed unless the terms say so explicitly.',
+    '',
+    'REPLY WITH ONE JSON OBJECT AND NOTHING ELSE (no markdown). Shape:',
+    JSON.stringify(briefShape(),null,1)
+  ];
+  return lines.join('\n');
+}
+function briefShape(){
+  var src={url:'https://...',title:'page title',checkedOn:'YYYY-MM-DD'};
+  return {
+    schema:SCHEMA_RESEARCH,checkedOn:'YYYY-MM-DD',service:'',country:'',tier:'',
+    officialSite:{url:'https://...'},currency:'ISO 4217 code',
+    plan:{name:'',billingPeriodMonths:1,introPricePerPeriod:null,introPeriods:0,standardPricePerPeriod:0,taxRatePercent:null,taxIncluded:null,minCommitMonths:0,promotionNotes:'',status:'verified|assumption|unknown',source:src},
+    addons:[{requestedName:'',name:'',pricePerPeriod:0,billingPeriodMonths:1,maxQty:null,status:'verified|assumption|unknown',source:src,notes:''}],
+    sharing:{status:'verified|assumption|unknown',classification:'resale-authorized|member-sharing-permitted|sharing-restricted|resale-prohibited|unclear',eligibleMemberSlots:null,slotsStatus:'verified|assumption|unknown',summary:'',restrictions:['...'],quote:'',source:src},
+    comparableOffers:[{name:'',url:'https://...',kind:'official|third-party',price:0,currency:'',termMonths:1,verified:true,checkedOn:'YYYY-MM-DD',notes:''}],
+    sources:[src],notes:['...']
+  };
+}
+function copyBrief(){
+  var t=buildBrief(state);
+  var d=$('#briefBox');d.open=true;$('#briefText').value=t;
+  var done=function(){toast('Research brief copied')};
+  var fail=function(){toast('Copy was blocked here — select the brief text and copy it manually')};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fail);return}}catch(e){}
+  fail();
+}
+
+/* ---- result ingestion ---- */
+function parseResultText(t){
+  t=String(t||'').trim();
+  if(!t)throw new Error('Nothing to import.');
+  if(t.length>1500000)throw new Error('Result is too large.');
+  try{return JSON.parse(t)}catch(e){}
+  var f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if(f){try{return JSON.parse(f[1])}catch(e){}}
+  var a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
+  throw new Error('No valid JSON object found in the text.');
+}
+function applyPasted(text,via){
+  var box;
+  try{
+    var res=ingestResearch(parseResultText(text),via);
+    box=$('#pasteStatus');box.hidden=false;
+    box.className='status '+(res.errors?'bad':'good');box.replaceChildren(h('strong',{text:'Imported. '}),res.summary);
+    $('#pasteRes').value='';
+  }catch(e){
+    box=$('#pasteStatus');box.hidden=false;
+    box.className='status bad';box.replaceChildren(h('strong',{text:'Not imported. '}),e.message||'Invalid result.');
+  }
+  announce(box.textContent);
+}
+function pnum(v,min,max){var n=num(v);return isFinite(n)&&n>=min&&(max==null||n<=max)?n:''}
+function ingestResearch(obj,via){
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('The result must be a JSON object.');
+  var msgs=[],down=0;
+  var W=function(t){msgs.push({level:'warn',text:t})},I=function(t){msgs.push({level:'info',text:t})};
+  if(obj.schema!==SCHEMA_RESEARCH)W('The result does not declare schema "'+SCHEMA_RESEARCH+'"; fields were read best-effort.');
+  var q=clone(state);
+  var checked=isDate(obj.checkedOn)&&obj.checkedOn<=today()?obj.checkedOn:'';
+  if(!checked)W('No valid "checkedOn" date was given. Values without their own date cannot be marked Verified.');
+  var srcOf=function(x){var u=x&&typeof x==='object'?x.url:'';var d=x&&isDate(x.checkedOn)&&x.checkedOn<=today()?x.checkedOn:checked;return {url:isHttps(u)?u.trim():'',date:d}};
+  var stat=function(s,sr,what){
+    var w=s==='verified'?'verified':(s==='assumption'?'assumption':'unknown');
+    if(w==='verified'&&!(sr.url&&sr.date)){down++;return 'assumption'}
+    return w;
+  };
+  var facts=[];
+  var fact=function(label,value,status,sr){facts.push({label:label,value:String(value),status:status,sourceUrl:sr.url,checkedOn:sr.date})};
+
+  /* echo check */
+  var rq=q.req;
+  var echo=function(a,b){a=String(a||'').toLowerCase().trim();b=String(b||'').toLowerCase().trim();return !a||!b||a.indexOf(b)>=0||b.indexOf(a)>=0};
+  if(!echo(obj.service,rq.service))W('The result is for service “'+String(obj.service).slice(0,60)+'” but you requested “'+rq.service+'”.');
+  if(!echo(obj.tier,rq.tier))W('The result is for tier “'+String(obj.tier).slice(0,60)+'” but you requested “'+rq.tier+'”.');
+  if(!echo(obj.country,rq.country))W('The result is for “'+String(obj.country).slice(0,60)+'” but you requested “'+rq.country+'”.');
+
+  var os=obj.officialSite;
+  q.research.officialUrl=os&&isHttps(os.url)?os.url.trim():'';
+  if(!q.research.officialUrl)W('No official website link was returned.');
+
+  if(validCur(obj.currency))q.costs.providerCurrency=obj.currency.trim().toUpperCase();else W('No valid currency code was returned; set the provider currency in Costs & Add-ons.');
+  var P=obj.plan;
+  if(P&&typeof P==='object'){
+    var sr=srcOf(P.source),st=stat(P.status,sr);
+    var pl=q.costs.plan;
+    if(typeof P.name==='string')pl.name=P.name.slice(0,150);
+    var per=pnum(P.billingPeriodMonths,1,36);
+    if(per!==''&&Number.isInteger(per))pl.periodMonths=per;else W('Billing period was missing or invalid; kept '+pl.periodMonths+' month(s).');
+    var sp=pnum(P.standardPricePerPeriod,0);
+    if(sp!==''){pl.standardPrice=sp}else{W('No valid standard price was returned.');st='unknown'}
+    var ip=pnum(P.introPricePerPeriod,0);pl.introPrice=ip;
+    var inN=pnum(P.introPeriods,0,36);pl.introPeriods=ip!==''&&inN!==''?inN:0;
+    pl.status=st;pl.sourceUrl=sr.url;pl.checkedOn=sr.date;
+    if(typeof P.promotionNotes==='string')pl.promoNotes=P.promotionNotes.slice(0,500);
+    var mc=pnum(P.minCommitMonths,0,60);q.costs.minCommitMonths=mc===''?0:mc;
+    var tr=pnum(P.taxRatePercent,0,60);
+    q.costs.tax.rate=tr;
+    if(typeof P.taxIncluded==='boolean')q.costs.tax.included=P.taxIncluded;
+    if(tr===''||typeof P.taxIncluded!=='boolean'){W('Tax rate or whether tax is included in the price was not returned; confirm it in Costs & Add-ons.');q.costs.tax.status='unknown'}
+    else q.costs.tax.status=st;
+    var cur=q.costs.providerCurrency;
+    fact('Standard price per '+pl.periodMonths+'-month period',sp===''?'—':money(sp,cur||'USD'),st,sr);
+    if(ip!=='')fact('Intro price ('+pl.introPeriods+' period(s))',money(ip,cur||'USD'),st,sr);
+    fact('Tax',(tr===''?'unknown':tr+'%')+(typeof P.taxIncluded==='boolean'?(P.taxIncluded?' included':' added at checkout'):''),q.costs.tax.status,sr);
+    if(mc!==''&&mc>0)fact('Minimum commitment',mc+' months',st,sr);
+    I('Plan values were '+(st==='verified'?'accepted as verified (source link and date present).':'recorded as '+st+'.'));
+  }else W('No plan details were returned.');
+
+  /* add-ons */
+  var ra=Array.isArray(obj.addons)?obj.addons:[];
+  var used={};
+  q.req.addons.forEach(function(a){
+    var m=null;
+    ra.forEach(function(x,i){if(!m&&x&&typeof x==='object'&&!used[i]){
+      var n1=String(x.requestedName||x.name||'').toLowerCase().trim(),n2=String(a.name||'').toLowerCase().trim();
+      if(n1&&n2&&(n1===n2||n1.indexOf(n2)>=0||n2.indexOf(n1)>=0)){m=x;used[i]=1}}});
+    var ac=q.costs.addons[a.id]||(q.costs.addons[a.id]=blankAddonCost());
+    if(!m){W('No price was returned for add-on “'+a.name+'”; enter it manually.');return}
+    var sr2=srcOf(m.source),st2=stat(m.status,sr2);
+    var pr=pnum(m.pricePerPeriod,0);
+    if(pr===''){W('Add-on “'+a.name+'” had no valid price.');return}
+    ac.price=pr;
+    var pp=pnum(m.billingPeriodMonths,0,36);ac.periodMonths=pp!==''&&Number.isInteger(pp)?pp:1;
+    ac.status=st2;ac.sourceUrl=sr2.url;ac.checkedOn=sr2.date;
+    var mq=pnum(m.maxQty,1);if(mq!==''&&a.qty>mq)W('Add-on “'+a.name+'”: you want '+a.qty+' but the maximum is '+mq+'.');
+    fact('Add-on: '+a.name,money(pr,q.costs.providerCurrency||'USD')+(ac.periodMonths?' per '+ac.periodMonths+' mo':' one-time'),st2,sr2);
+  });
+  ra.forEach(function(x,i){if(!used[i]&&x&&x.name)I('Extra add-on returned but not requested: '+String(x.name).slice(0,80))});
+
+  /* sharing */
+  var S=obj.sharing;
+  if(S&&typeof S==='object'){
+    var ss=srcOf(S.source),sh=q.sharing;
+    sh.classification=oneOf(S.classification,CLASSES.map(function(c){return c[0]}),'unclear');
+    var sl=pnum(S.eligibleMemberSlots,0,1000);sh.slots=sl;
+    sh.slotsStatus=sl===''?'unknown':stat(S.slotsStatus,ss);
+    sh.summary=typeof S.summary==='string'?S.summary.slice(0,1500):'';
+    sh.restrictions=strArr(S.restrictions,20,400).join('\n');
+    sh.quote=typeof S.quote==='string'?S.quote.slice(0,1500):'';
+    sh.sourceUrl=ss.url;sh.checkedOn=ss.date;
+    sh.confirmed=false;
+    if(!ss.url)W('Sharing terms came without a source link; clearance stays closed until you add one.');
+    fact('Sharing classification',sh.classification,stat(S.status,ss),ss);
+    if(sl!=='')fact('Eligible member slots',sl,sh.slotsStatus,ss);
+    I('Your eligibility confirmation was reset because the sharing terms changed. Confirm again in Sharing & resale terms if appropriate.');
+  }else W('No sharing / resale terms were returned. Treat sharing as not permitted until you have checked them.');
+
+  /* offers */
+  q.offers=q.offers.filter(function(o){return o.origin!=='research'});
+  (Array.isArray(obj.comparableOffers)?obj.comparableOffers:[]).slice(0,20).forEach(function(o){
+    if(!o||typeof o!=='object')return;
+    var pr=pnum(o.price,0),tm=pnum(o.termMonths,1,60);
+    if(pr===''||tm===''||!o.name){W('A comparable offer was skipped (missing name, price or term).');return}
+    var of=blankOffer();of.origin='research';
+    of.name=String(o.name).slice(0,120);of.url=isHttps(o.url)?o.url.trim():'';of.price=pr;of.termMonths=tm;
+    of.currency=validCur(o.currency)?o.currency.trim().toUpperCase():(q.costs.providerCurrency||'');
+    of.kind=o.kind==='official'?'official':'third-party';
+    of.checkedOn=isDate(o.checkedOn)&&o.checkedOn<=today()?o.checkedOn:checked;
+    of.verified=o.verified===true&&!!of.url&&!!of.checkedOn;
+    if(o.verified===true&&!of.verified)down++;
+    of.notes=typeof o.notes==='string'?o.notes.slice(0,300):'';
+    q.offers.push(of);
+  });
+
+  q.research.sources=(Array.isArray(obj.sources)?obj.sources:[]).filter(function(s){return s&&isHttps(s.url)}).slice(0,40).map(function(s){
+    return {url:s.url.trim(),title:String(s.title||'').slice(0,200),checkedOn:isDate(s.checkedOn)?s.checkedOn:checked}});
+  q.research.notes=strArr(obj.notes,40,600);
+  if(down)W(down+' value(s) claimed to be verified were downgraded to assumption because they lack a https source link or a date.');
+  q.research.state='received';q.research.via=via;q.research.receivedAt=nowISO();q.research.checkedOn=checked;
+  q.research.facts=facts;q.research.messages=msgs;
+  q.updatedAt=nowISO();
+  undoSnap=clone(state);
+  state=normalizeQuote(q);
+  saveDraft();
+  renderAll();
+  var warns=msgs.filter(function(m){return m.level==='warn'}).length;
+  return {errors:false,summary:'Costs, sharing terms and comparable offers were filled in and prices recalculated. '+warns+' point(s) need your review (see Research results below). Check each source link before relying on a value.'};
+}
+
+function readFile(file,cb){
+  if(!file)return;
+  if(file.size>5*1024*1024){toast('File is too large (limit 5 MB).');return}
+  var r=new FileReader();r.onload=function(){cb(String(r.result))};r.onerror=function(){toast('Could not read the file.')};r.readAsText(file);
+}
+
+/* ---- research results area ---- */
+function renderResults(){
+  var box=$('#resultsArea');if(!box)return;box.replaceChildren();
+  var R=state.research;
+  box.append(h('h2',{text:'Research results'}));
+  if(R.state==='none'){
+    box.append(h('div',{class:'card'},h('p',{text:'No research imported yet. Submit a request above or paste a result. You can also enter prices by hand in Costs & Add-ons; they are labelled as assumptions unless you add a source link and date.'})));
+  }else{
+    var head=h('div',{class:'card'});
+    head.append(h('div',{class:'row'},
+      h('span',{class:'badge b-info',text:'Imported '+(R.via==='host'?'from the host assistant':'by paste/file')+' · '+(R.receivedAt||'').slice(0,10)}),
+      h('span',{class:'badge '+(R.checkedOn?'b-verified':'b-unsourced'),text:'Date checked: '+(R.checkedOn||'not stated')}),
+      R.checkedOn&&daysAgo(R.checkedOn)>30?h('span',{class:'badge b-bad',text:'Stale: '+daysAgo(R.checkedOn)+' days old'}):null,
+      undoSnap?h('button',{type:'button',class:'btn',onclick:function(){state=undoSnap;undoSnap=null;saveDraft();renderAll();toast('Research import undone')},text:'Undo import'}):null));
+    head.append(h('p',null,'Official website: ',R.officialUrl?link(R.officialUrl):'not found'));
+    box.append(head);
+    if(R.messages.length){
+      box.append(h('div',{class:'card'},h('h3',{text:'Review these points'}),h('ul',{class:'tight'},R.messages.map(function(m){
+        return h('li',null,h('span',{class:'badge '+(m.level==='warn'?'b-unsourced':'b-info'),text:m.level==='warn'?'Review':'Note'}),' '+m.text)}))));
+    }
+    if(R.facts.length){
+      box.append(h('div',{class:'card'},h('h3',{text:'Facts found'}),h('div',{class:'tbl-wrap'},h('table',null,
+        h('thead',null,h('tr',null,['Item','Value','Basis','Source','Checked'].map(function(t){return h('th',{scope:'col',text:t})}))),
+        h('tbody',null,R.facts.map(function(f){return h('tr',null,h('td',{text:f.label}),h('td',{text:f.value}),h('td',null,badge(effStatus(f.status,f.sourceUrl,f.checkedOn))),h('td',null,f.sourceUrl?link(f.sourceUrl,'source'):'—'),h('td',{text:f.checkedOn||'—'}))}))))));
+    }
+    if(R.sources.length){
+      box.append(h('div',{class:'card'},h('h3',{text:'Sources'}),h('ul',{class:'tight'},R.sources.map(function(s){return h('li',null,link(s.url,s.title||s.url),s.checkedOn?' — checked '+s.checkedOn:'')}))));
+    }
+    if(R.notes.length)box.append(h('div',{class:'card'},h('h3',{text:'Notes from research'}),h('ul',{class:'tight'},R.notes.map(function(n){return h('li',{text:n})}))));
+  }
+  box.append(sharingCard());
+  box.append(offersCard());
+  box.append(h('div',{class:'row'},h('button',{type:'button',class:'btn primary',onclick:function(){showTab('costs')}},'Continue to Costs & Add-ons →')));
+}
+function sharingCard(){
+  var card=h('div',{class:'card',id:'sharingCard'},h('h3',{text:'Sharing & resale terms'}),
+    h('p',{class:'small',text:'Profiles, household features and simultaneous streams are not resale licences. Permitted sharing among eligible members is different from commercial resale authorization.'}));
+  card.append(h('div',{class:'grid cols2'},
+    fieldEl({path:'sharing.classification',label:'What the provider’s terms allow',type:'select',options:CLASSES,rerender:function(){renderPricingIfVisible()}}),
+    h('div',{class:'grid'},
+      fieldEl({path:'sharing.slots',label:'Eligible member slots on this tier',type:'number',min:0,max:1000,step:1,rules:{int:true,min:0,max:1000}}),
+      fieldEl({path:'sharing.slotsStatus',label:'Slots basis',type:'select',options:STATUS_OPTS}))));
+  card.append(h('div',{class:'grid',style:'margin-top:.75rem'},
+    fieldEl({path:'sharing.sourceUrl',label:'Source link for sharing terms',type:'url',rules:{https:true},max:400,inputmode:'url'}),
+    fieldEl({path:'sharing.checkedOn',label:'Date checked',type:'date',rules:{date:true}})));
+  card.append(h('div',{class:'grid cols2',style:'margin-top:.75rem'},
+    fieldEl({path:'sharing.summary',label:'Summary of what is permitted',type:'textarea',rows:3}),
+    fieldEl({path:'sharing.restrictions',label:'Restrictions (one per line)',type:'textarea',rows:3}),
+    fieldEl({path:'sharing.quote',label:'Quoted terms wording',type:'textarea',rows:3})));
+  card.append(fieldEl({path:'sharing.confirmed',label:'I confirm every customer is a genuinely eligible member under these terms, or I hold written resale authorization.',type:'checkbox',hint:'Needed to clear “member sharing” quotes. This does not turn permitted sharing into resale authorization.',rerender:function(){renderPricingIfVisible()}}));
+  return card;
+}
+function offersCard(){
+  var card=h('div',{class:'card',id:'offersCard'},h('h3',{text:'Comparable offers'}),
+    h('p',{class:'small',text:'Savings are measured against verified offers only (https link + date). The official direct price is also computed automatically from the verified plan and add-on prices.'}));
+  var list=h('div');
+  state.offers.forEach(function(o,i){
+    var base='offers.'+i+'.';
+    var f=function(k,l,x){return fieldEl(Object.assign({path:base+k,label:l},x||{}))};
+    list.append(h('fieldset',{style:'border:1px solid var(--border);border-radius:8px;margin:0 0 .75rem;padding:.75rem'},
+      h('legend',{text:(o.name||'Offer '+(i+1))+(o.origin==='research'?' (from research)':'')}),
+      h('div',{class:'grid'},
+        f('name','Name',{max:120}),f('kind','Type',{type:'select',options:[['official','Official'],['third-party','Third-party']]}),
+        f('price','Price',{type:'number',min:0,rules:{min:0}}),f('currency','Currency',{upper:true,max:3,rules:{currency:true}}),
+        f('termMonths','Term (months)',{type:'number',min:1,max:60,step:1,rules:{int:true,min:1,max:60}}),
+        f('fx','Rate to selling currency',{type:'number',min:0,hint:'Only if its currency differs from both the provider and selling currencies.'}),
+        f('url','Offer link',{type:'url',rules:{https:true},max:400,inputmode:'url'}),f('checkedOn','Date checked',{type:'date',rules:{date:true}})),
+      f('notes','Notes',{max:300}),
+      f('verified','I verified this offer on the linked page on the date given',{type:'checkbox'}),
+      h('button',{type:'button',class:'btn danger',onclick:function(){state.offers.splice(i,1);renderResults();touch()},'aria-label':'Remove offer '+(o.name||i+1)},'Remove offer')));
+  });
+  card.append(list);
+  card.append(h('button',{type:'button',class:'btn',onclick:function(){
+    if(state.offers.length>=30){toast('Offer limit reached (30).');return}
+    state.offers.push(blankOffer());renderResults();touch();
+    var l=$$('#offersCard fieldset').pop();if(l){var i=$('input',l);if(i)i.focus()}
+  }},'+ Add a comparable offer'));
+  return card;
+}
+
+/* ================= COSTS TAB ================= */
+function renderCostsIfVisible(){if(ui.tab==='costs')renderCosts()}
+function renderPricingIfVisible(){if(ui.tab==='pricing')renderPricing()}
+function statusPair(prefix,srcPath,datePath,srcLabel){
+  return [
+    fieldEl({path:prefix+'status',label:'Basis of this value',type:'select',options:STATUS_OPTS,rerender:function(){renderCosts()}}),
+    fieldEl({path:srcPath,label:srcLabel||'Source link',type:'url',rules:{https:true},max:400,inputmode:'url'}),
+    fieldEl({path:datePath,label:'Date checked',type:'date',rules:{date:true}})
+  ];
+}
+function renderCosts(){
+  var p=$('#panel-costs');
+  var keep=document.activeElement&&p.contains(document.activeElement)?document.activeElement.id:null;
+  p.replaceChildren();
+  p.append(h('h2',{text:'Costs & Add-ons'}));
+  p.append(h('p',{class:'small',text:'Enter or review the provider’s prices. A value counts as Verified only with a basis of “Verified” plus a https source link and a date; everything else is treated as an assumption.'}));
+
+  var c1=h('div',{class:'card'},h('h3',{text:'Provider plan'}));
+  c1.append(h('div',{class:'grid'},
+    fieldEl({path:'costs.plan.name',label:'Plan name as listed',max:150}),
+    fieldEl({path:'costs.providerCurrency',label:'Provider currency',upper:true,max:3,rules:{currency:true},hint:'Currency of the official price list.',placeholder:'e.g. EUR',onchange:function(){renderCosts()}}),
+    fieldEl({path:'costs.plan.periodMonths',label:'Billing period (months)',type:'number',min:1,max:36,step:1,rules:{required:true,int:true,min:1,max:36},hint:'1 = monthly, 12 = annual.'}),
+    fieldEl({path:'costs.plan.standardPrice',label:'Standard (renewal) price per billing period',type:'number',min:0,rules:{required:true,min:0}}),
+    fieldEl({path:'costs.plan.introPrice',label:'Promotional price per billing period (optional)',type:'number',min:0,rules:{min:0}}),
+    fieldEl({path:'costs.plan.introPeriods',label:'Promotional periods',type:'number',min:0,max:36,step:1,rules:{int:true,min:0,max:36},hint:'How many billing periods the promo price lasts.'}),
+    fieldEl({path:'costs.minCommitMonths',label:'Minimum commitment (months)',type:'number',min:0,max:60,step:1,rules:{int:true,min:0,max:60}})));
+  c1.append(h('div',{class:'grid',style:'margin-top:.75rem'},statusPair('costs.plan.','costs.plan.sourceUrl','costs.plan.checkedOn','Source link for plan price and tax')));
+  c1.append(fieldEl({path:'costs.plan.promoNotes',label:'Promotion / renewal notes',type:'textarea',rows:2,max:500}));
+  c1.append(fieldEl({path:'costs.wholePeriods',label:'Pay for whole billing periods (recommended)',type:'checkbox',hint:'A 12-month billing period for a 3-month customer still costs 12 months unless the account is shared.',rerender:function(){refreshDerived()}}));
+  p.append(c1);
+
+  var prov=(state.costs.providerCurrency||state.req.sellCurrency||'').toUpperCase(),sell=(state.req.sellCurrency||state.costs.providerCurrency||'').toUpperCase();
+  var c2=h('div',{class:'card'},h('h3',{text:'Tax and exchange rate'}));
+  c2.append(h('div',{class:'grid'},
+    fieldEl({path:'costs.tax.rate',label:'Tax rate (%)',type:'number',min:0,max:60,rules:{min:0,max:60}}),
+    fieldEl({path:'costs.tax.included',label:'Listed prices already include tax',type:'checkbox'}),
+    fieldEl({path:'costs.tax.recoverable',label:'I can reclaim this tax (business input tax)',type:'checkbox',hint:'If not, tax is a cost.'}),
+    fieldEl({path:'costs.tax.status',label:'Tax basis',type:'select',options:STATUS_OPTS,rerender:function(){refreshDerived()}})));
+  if(prov&&sell&&prov!==sell){
+    c2.append(h('div',{class:'grid',style:'margin-top:.75rem'},
+      fieldEl({path:'costs.fx',label:'Exchange rate: 1 '+prov+' = ? '+sell,type:'number',min:0,rules:{required:true,min:0},hint:'Required because the currencies differ.'}),
+      fieldEl({path:'costs.fxStatus',label:'Rate basis',type:'select',options:STATUS_OPTS}),
+      fieldEl({path:'costs.fxSource',label:'Rate source link',type:'url',rules:{https:true},max:400}),
+      fieldEl({path:'costs.fxDate',label:'Rate date',type:'date',rules:{date:true}})));
+  }
+  p.append(c2);
+
+  var c3=h('div',{class:'card'},h('h3',{text:'Add-ons'}));
+  if(!state.req.addons.length)c3.append(h('p',{class:'small',text:'No add-ons requested. Add them on the Research tab.'}));
+  state.req.addons.forEach(function(a,i){
+    var base='costs.addons.'+a.id+'.';
+    if(!state.costs.addons[a.id])state.costs.addons[a.id]=blankAddonCost();
+    var eff=effStatus(state.costs.addons[a.id].status,state.costs.addons[a.id].sourceUrl,state.costs.addons[a.id].checkedOn);
+    c3.append(h('fieldset',{style:'border:1px solid var(--border);border-radius:8px;margin:0 0 .75rem;padding:.75rem'},
+      h('legend',null,(a.name||'Unnamed add-on')+' × '+a.qty+' ',badge(eff)),
+      h('div',{class:'grid'},
+        fieldEl({path:base+'price',label:'Price per billing period (each)',type:'number',min:0,rules:{required:true,min:0},hint:'Use 0 if included.'}),
+        fieldEl({path:base+'periodMonths',label:'Billing period (months)',type:'number',min:0,max:36,step:1,rules:{required:true,int:true,min:0,max:36},hint:'0 = one-time charge.'}),
+        fieldEl({path:base+'alloc',label:'Cost allocation',type:'select',options:[['customer','Per customer (full cost each)'],['account','Shared across the account’s customers']]}),
+        fieldEl({path:base+'status',label:'Basis',type:'select',options:STATUS_OPTS,rerender:function(){renderCosts()}}),
+        fieldEl({path:base+'sourceUrl',label:'Source link',type:'url',rules:{https:true},max:400}),
+        fieldEl({path:base+'checkedOn',label:'Date checked',type:'date',rules:{date:true}}))));
+  });
+  p.append(c3);
+
+  var c4=h('div',{class:'card'},h('h3',{text:'Seats and occupancy'}),
+    h('div',{class:'grid'},
+      fieldEl({path:'costs.slotsSold',label:'Customers sharing one provider account',type:'number',min:1,max:1000,step:1,rules:{required:true,int:true,min:1,max:1000},hint:'1 = each customer carries the full account cost. More than 1 requires eligible slots (Research tab).'}),
+      fieldEl({path:'costs.occupancy',label:'Average seat occupancy (%)',type:'number',min:1,max:100,rules:{required:true,min:1,max:100},hint:'Empty seats raise cost per customer.'})));
+  p.append(c4);
+
+  var c5=h('div',{class:'card'},h('h3',{text:'Seller costs, reserves & allowances'}),
+    h('p',{class:'small'},h('span',{class:'badge b-assumption',text:'⚠ Assumptions'}),' These are your estimates, not verified facts. Leave a blank where noted to use an automatic allowance.'),
+    h('div',{class:'grid'},
+      fieldEl({path:'seller.feePct',label:'Payment processing fee (% of price)',type:'number',min:0,max:30,rules:{required:true,min:0,max:30}}),
+      fieldEl({path:'seller.feeFixed',label:'Fixed payment fee per sale',type:'number',min:0,rules:{min:0},hint:'In selling currency. Blank = 0.'}),
+      fieldEl({path:'seller.supportPerMonth',label:'Support cost per customer per month',type:'number',min:0,rules:{min:0},hint:'In selling currency. Blank = automatic 5% of provider cost.'}),
+      fieldEl({path:'seller.increasePct',label:'Allowance for provider price increase (% per year)',type:'number',min:0,max:100,rules:{required:true,min:0,max:100},hint:'Allowance only, not a known change.'}),
+      fieldEl({path:'seller.claimRatePct',label:'Warranty claim probability (% per warranty month)',type:'number',min:0,max:50,rules:{required:true,min:0,max:50}}),
+      fieldEl({path:'seller.refundSharePct',label:'Average refund per claim (% of price)',type:'number',min:0,max:100,rules:{required:true,min:0,max:100}}),
+      fieldEl({path:'seller.replacementCost',label:'Cost to restore or replace access per claim',type:'number',min:0,rules:{min:0},hint:'Selling currency. Blank = one month of provider cost.'}),
+      fieldEl({path:'seller.minDiscountPct',label:'Target discount vs best verified market price (%)',type:'number',min:0,max:90,rules:{required:true,min:0,max:90}}),
+      fieldEl({path:'seller.minMarginPct',label:'Lowest acceptable margin (%)',type:'number',min:0,max:90,rules:{required:true,min:0,max:90},hint:'Below this, a competitive price is declared not feasible.'})));
+  p.append(c4,c5);
+  p.append(h('div',{class:'row'},h('button',{type:'button',class:'btn primary',onclick:function(){showTab('pricing')}},'See pricing & warranty →')));
+  if(keep){var k=document.getElementById(keep);if(k)k.focus()}
+}
+
+/* ================= PRICING TAB ================= */
+function buildPricingShell(){
+  var p=$('#panel-pricing');p.replaceChildren();
+  p.append(h('h2',{text:'Pricing & Warranty'}));
+  p.append(h('div',{class:'card'},h('div',{class:'grid'},
+    fieldEl({path:'req.warrantyCoverage',idSuffix:'p',label:'Preferred seller warranty',type:'select',options:[['basic','Basic – 1 month'],['standard','Standard – half the term'],['full','Full term'],['custom','Custom months (set on Research tab)']],rerender:function(){applyConditionals()}}),
+    fieldEl({path:'req.margin',idSuffix:'p',label:'Target profit margin (%)',type:'number',min:0,max:90,rules:{min:0,max:90}}))));
+  p.append(h('div',{id:'pricingBody'}));
+}
+function banner(level,title,text){return h('div',{class:'banner '+level,role:'status'},h('strong',{text:title}),text)}
+var VERDICT={
+  ok:['b-verified','✓ Competitive and meets target margin'],
+  thin:['b-unsourced','⚠ Competitive, margin below target'],
+  infeasible:['b-bad','✖ Not feasible at a competitive, profitable price'],
+  unassessed:['b-info','ⓘ Cost-based; no market comparison']
+};
+function prefOption(t,q){
+  var k=q.req.warrantyCoverage;
+  return t.options.filter(function(o){return o.key===k})[0]||t.options.filter(function(o){return o.key==='standard'})[0]||t.options[0];
+}
+function renderPricing(){
+  var body=$('#pricingBody');if(!body)return;
+  body.replaceChildren();
+  var q=state,res=calc(q);lastCalc=res;
+  var cl=sharingClearance(q);
+  body.append(banner(cl.level,cl.title,cl.text));
+  if(!res.ok){
+    body.append(h('div',{class:'card'},h('h3',{text:'Pricing cannot be calculated yet'}),
+      h('ul',{class:'tight'},res.errors.map(function(e){return h('li',{text:e})})),
+      h('button',{type:'button',class:'btn',onclick:function(){showTab('costs')}},'Go to Costs & Add-ons')));
+    return;
+  }
+  var cur=res.cur;
+  var ver=res.basis.filter(function(b){return b.eff==='verified'}).length;
+  body.append(h('div',{class:'card'},h('strong',{text:'Basis of this recommendation: '}),
+    ver+' verified and '+(res.basis.length-ver)+' assumed input(s). ',
+    h('details',null,h('summary',{text:'Show each input'}),h('ul',{class:'tight'},res.basis.map(function(b){return h('li',null,b.label+' ',badge(b.eff))})))));
+
+  var cards=h('div',{class:'price-cards'});
+  res.terms.forEach(function(t){
+    var o=prefOption(t,q),v=VERDICT[o.verdict];
+    var c=h('article',{class:'pcard','aria-label':t.T+' month offer'});
+    c.append(h('h3',null,t.T+' months',h('span',{class:'badge '+v[0],text:v[1]})));
+    c.append(h('div',{class:'big-price',text:money(o.rec,cur)}));
+    c.append(h('p',{class:'monthly',text:'≈ '+money(o.monthly,cur)+' per month · '+o.label+' warranty ('+o.months+' mo)'}));
+    var dl=h('dl',{class:'kv'});
+    var row=function(k,val){dl.append(h('dt',{text:k}),h('dd',null,val))};
+    row('Break-even price',money(o.breakEven,cur));
+    row('Estimated profit',money(o.profit,cur));
+    row('Profit margin',pct(o.margin)+' (target '+q.req.margin+'%)');
+    row('Profit if reserves unused',money(o.profitIfUnused,cur));
+    row('Official direct price',money(t.direct,cur)+(t.directVerified?'':' (unverified)'));
+    if(o.saveDirect)row('You save vs direct',money(o.saveDirect.amt,cur)+' ('+pct(o.saveDirect.pct)+')'+(o.saveDirect.verified?'':' *'));
+    if(o.saveBest)row('vs best verified offer',money(o.saveBest.amt,cur)+' ('+pct(o.saveBest.pct)+')'+(o.saveBest.scaled?' †':''));
+    else row('vs best verified offer','none recorded');
+    c.append(dl);
+    if(t.ceiling!=null)c.append(h('p',{class:'small',text:'Competitive ceiling: '+money(t.ceiling,cur)+' ('+t.ceilBasis+' market price less '+q.seller.minDiscountPct+'%)'}));
+    if(o.verdict==='infeasible')c.append(h('p',{class:'small',text:'Shown: the price needed to cover costs and the target margin. It is above the competitive ceiling, so it is not a recommended offer.'}));
+    if(o.reasons.length)c.append(h('ul',{class:'tight small'},o.reasons.map(function(r){return h('li',{text:r})})));
+    cards.append(c);
+  });
+  body.append(cards);
+  body.append(h('p',{class:'small',text:'* Savings against an unverified computed direct price are estimates. † Scaled from an offer with a different term. Profit is after all reserves; unspent reserves are extra profit. Prices are rounded up to attractive price points and never below the target-margin price unless noted.'}));
+
+  /* warranty matrix */
+  var mx=h('div',{class:'card'},h('h3',{text:'Warranty options and prices'}),
+    h('p',{class:'small',text:'Every option funds the whole access period (3, 6 or 12 months) with the provider. Only the seller’s warranty length changes, through its claim reserve.'}));
+  var tb=h('table',null,h('thead',null,h('tr',null,h('th',{scope:'col',text:'Warranty'}),res.terms.map(function(t){return h('th',{scope:'col',class:'num',text:t.T+' months'})}))));
+  var keys=[];res.terms.forEach(function(t){t.options.forEach(function(o){if(keys.indexOf(o.key)<0)keys.push(o.key)})});
+  var tbody=h('tbody');
+  keys.forEach(function(k){
+    var tr=h('tr',{class:q.req.warrantyCoverage===k?'pref':null});
+    var lab={basic:'Basic (1 month)',standard:'Standard (half term)',full:'Full term',custom:'Custom'}[k];
+    tr.append(h('th',{scope:'row',text:lab+(q.req.warrantyCoverage===k?' — preferred':'')}));
+    res.terms.forEach(function(t){
+      var o=t.options.filter(function(x){return x.key===k})[0];
+      tr.append(h('td',{class:'num'},o?[money(o.rec,cur),h('br'),h('span',{class:'small',text:o.months+' mo · margin '+pct(o.margin)})]:'—'));
+    });
+    tbody.append(tr);
+  });
+  tb.append(tbody);mx.append(h('div',{class:'tbl-wrap'},tb));
+  body.append(mx);
+
+  /* cost breakdown */
+  var bd=h('div',{class:'card'},h('h3',{text:'Cost breakdown (preferred warranty)'}));
+  res.terms.forEach(function(t){
+    var o=prefOption(t,q);
+    var det=h('details',{open:t.T===ui.term});
+    det.append(h('summary',{text:t.T+' months — '+money(o.rec,cur)}));
+    var rows=[
+      ['Provider plan ('+t.T+' months funded, '+t.T+' of '+t.T+')',o.planPart,'fact'],
+      ['Add-ons',o.addPart,'fact'],
+      ['Allowance for provider price increase (assumption, '+q.seller.increasePct+'%/yr)',o.increase,'assume'],
+      ['Support cost (assumption)',o.support,'assume'],
+      ['Warranty replacement reserve (assumption)',o.replacement,'assume'],
+      ['Fixed payment fee',o.fixedFee,'assume'],
+      ['Payment fee ('+q.seller.feePct+'% of price)',o.fee-o.fixedFee,'assume'],
+      ['Warranty refund reserve (assumption)',o.refundReserve,'assume']
+    ];
+    var tt=h('table',null,h('thead',null,h('tr',null,h('th',{scope:'col',text:'Line'}),h('th',{scope:'col',class:'num',text:'Amount'}),h('th',{scope:'col',text:'Basis'}))),
+      h('tbody',null,rows.map(function(r){return h('tr',null,h('td',{text:r[0]}),h('td',{class:'num',text:money(r[1],cur)}),h('td',null,r[2]==='fact'?h('span',{class:'badge b-info',text:'From Costs tab'}):h('span',{class:'badge b-assumption',text:'⚠ Assumption'})))}),
+        h('tr',null,h('th',{scope:'row',text:'Total cost incl. reserves'}),h('td',{class:'num',text:money(o.rec-o.profit,cur)}),h('td')),
+        h('tr',null,h('th',{scope:'row',text:'Selling price'}),h('td',{class:'num',text:money(o.rec,cur)}),h('td')),
+        h('tr',null,h('th',{scope:'row',text:'Estimated profit'}),h('td',{class:'num',text:money(o.profit,cur)}),h('td'))));
+    det.append(h('div',{class:'tbl-wrap'},tt));
+    if(t.comps.length||true){
+      var ul=h('ul',{class:'tight small'});
+      ul.append(h('li',{text:'Official direct price (computed): '+money(t.direct,cur)+(t.directVerified?' — verified inputs':' — includes unverified inputs')}));
+      t.comps.forEach(function(k){ul.append(h('li',null,k.name+': '+money(k.price,cur)+' for '+t.T+' months'+(k.scaled?' (scaled)':'')+' ',k.verified?badge('verified'):badge('assumption'),k.url?[' ',link(k.url,'link')]:''))});
+      det.append(ul);
+    }
+    bd.append(det);
+  });
+  body.append(bd);
+
+  /* warranty terms */
+  var wt=h('div',{class:'card',id:'warrantyCard'},h('h3',{text:'Seller warranty terms'}));
+  var seg=h('div',{class:'seg',role:'radiogroup','aria-label':'Show warranty terms for term'});
+  TERMS.forEach(function(T){
+    var id='wt-'+T;
+    seg.append(h('label',{for:id},h('input',{type:'radio',name:'wtTerm',id:id,value:T,checked:T===ui.term,onchange:function(){ui.term=T;storage.set(KEYS.ui,{tab:ui.tab,term:T});renderPricing()}}),T+' months'));
+  });
+  wt.append(seg);
+  var tt2=res.terms.filter(function(t){return t.T===ui.term})[0],o2=prefOption(tt2,q);
+  wt.append(h('dl',{class:'kv',style:'grid-template-columns:1fr;margin-top:.75rem'},warrantyTerms(q,tt2,o2,cur).map(function(x){return [h('dt',{text:x[0]}),h('dd',{style:'text-align:left;font-weight:400',text:x[1]})]})));
+  body.append(wt);
+
+  /* risks */
+  var risks=buildRisks(q,res);
+  body.append(h('div',{class:'card'},h('h3',{text:'Key assumptions and risks'}),h('ul',{class:'tight'},risks.map(function(r){
+    return h('li',null,h('span',{class:'badge '+(r.sev==='bad'?'b-bad':r.sev==='warn'?'b-unsourced':'b-info'),text:r.sev==='bad'?'High':r.sev==='warn'?'Check':'Note'}),' '+r.text)}))));
+
+  body.append(h('div',{class:'row'},
+    h('button',{type:'button',class:'btn primary',onclick:function(){doSave(false);showTab('quotes')}},'Save this quote'),
+    h('button',{type:'button',class:'btn',onclick:function(){copySummary(res)}},'Copy quote summary')));
+}
+function warrantyTerms(q,t,o,cur){
+  var T=t.T,r=q.req,W=o.months;
+  var ex=o.rec*(T-1)/T;
+  return [
+    ['Coverage duration','The seller warranty covers the first '+W+' month'+(W>1?'s':'')+' from the activation date ('+o.label+').'],
+    ['Access period funded','All '+T+' months of access are paid for in advance, even though the warranty covers '+W+'. After month '+W+' the access remains funded to month '+T+', but support is best-effort and refunds are not guaranteed.'],
+    ['Response time','A claim is acknowledged within '+(r.responseHours||'24')+' hours.'],
+    ['Restoration / replacement deadline','Access is restored or replaced within '+(r.replaceHours||'72')+' hours of the claim being reported and verified.'],
+    ['Proportional refund','If access is not restored or replaced by that deadline during the warranty period, the unused part of the term is refunded: price × remaining days ÷ total days. Example: unresolved after 1 month of a '+T+'-month term = '+money(ex,cur)+' of '+money(o.rec,cur)+'.'],
+    ['Seller warranty vs provider warranty','This warranty is the seller’s own promise and is separate from anything the provider offers. The provider’s guarantees, refund rights and cancellation terms are not assumed to apply to access bought from the seller and are not extended by this warranty.'],
+    ['Exclusions','Loss of access caused by the customer breaching the provider’s terms or this agreement, sharing credentials further, or by the provider legitimately ending the service in the region, is handled under the proportional refund only while the warranty period is running.'],
+    ['Eligibility of sharing',sharingClearance(q).ok?sharingClearance(q).title+'.':'Not cleared — do not present this warranty to customers until sharing is cleared.']
+  ];
+}
+function summaryText(res){
+  var q=state,cur=res.cur,cl=sharingClearance(q);
+  var L=[];
+  if(!cl.ok)L.push('*** NOT CLEARED: '+cl.title+' — financial model only ***','');
+  L.push((q.req.service||'Service')+' — '+(q.req.tier||'tier')+' — '+(q.req.country||'region'));
+  if(q.research.checkedOn)L.push('Provider prices checked: '+q.research.checkedOn);
+  L.push('');
+  res.terms.forEach(function(t){
+    var o=prefOption(t,q);
+    L.push(t.T+' months: '+money(o.rec,cur)+' (≈ '+money(o.monthly,cur)+'/month), '+o.label+' warranty '+o.months+' mo, break-even '+money(o.breakEven,cur)+', est. profit '+money(o.profit,cur)+' ('+pct(o.margin)+'), '+(o.saveDirect?'saves '+money(o.saveDirect.amt,cur)+' vs direct'+(o.saveDirect.verified?'':' (unverified)'):'no comparison')+'. '+VERDICT[o.verdict][1]);
+  });
+  L.push('','Response '+q.req.responseHours+'h; restore/replace within '+q.req.replaceHours+'h; proportional refund otherwise. Seller warranty only; provider terms are separate.');
+  return L.join('\n');
+}
+function copySummary(res){
+  var t=summaryText(res);
+  var fail=function(){var d=$('#sumBox');if(d)d.remove();$('#warrantyCard').after(h('div',{class:'card',id:'sumBox'},h('label',{for:'sumTa',text:'Quote summary (select and copy)'}),h('textarea',{id:'sumTa',class:'mono',rows:10,readonly:true},t)));toast('Copy was blocked — summary shown below')};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Summary copied')},fail);return}}catch(e){}
+  fail();
+}
+var derivedT;
+function refreshDerived(){
+  if(ui.tab==='pricing'){clearTimeout(derivedT);derivedT=setTimeout(renderPricing,120)}
+}
+
+/* ================= SAVED QUOTES ================= */
+function sig(q){var c=clone(q);delete c.updatedAt;return JSON.stringify(c)}
+function isDirty(){
+  var s=quotes.filter(function(x){return x.id===state.id})[0];
+  if(s)return sig(s)!==sig(state);
+  return !!(state.req.service||state.req.tier||state.req.country||state.req.addons.length);
+}
+function defaultName(){
+  var r=state.req;return [r.service,r.tier,r.country].filter(Boolean).join(' – ')||'Untitled quote';
+}
+function doSave(asCopy){
+  var c=clone(state);
+  if(asCopy){c.id=uid();c.createdAt=nowISO()}
+  c.name=(c.name||'').trim()||defaultName();
+  c.updatedAt=nowISO();
+  var i=quotes.findIndex(function(x){return x.id===c.id});
+  if(i>=0)quotes[i]=c;else quotes.unshift(c);
+  if(asCopy||!state.name){state.id=c.id;state.name=c.name;state.createdAt=c.createdAt}
+  state.name=c.name;state.updatedAt=c.updatedAt;
+  var ok=storage.set(KEYS.quotes,quotes);storage.set(KEYS.draft,state);
+  updateSaveState(ok);
+  toast(ok?'Quote saved locally':'Saved for this session only — local storage is unavailable; export to keep it');
+  if(ui.tab==='quotes')renderQuotes();
+}
+function loadQuote(q){
+  state=normalizeQuote(clone(q));undoSnap=null;
+  storage.set(KEYS.draft,state);
+  buildResearchTab();buildPricingShell();renderCosts();renderQuotes();
+  showTab('research');toast('Quote loaded');
+}
+function renderQuotes(){
+  var p=$('#panel-quotes');p.replaceChildren();
+  p.append(h('h2',{text:'Saved Quotes'}));
+  var cur=h('div',{class:'card'},h('h3',{text:'Current quote'}),
+    h('div',{class:'grid'},
+      fieldEl({path:'name',label:'Quote name',max:120,placeholder:defaultName()})),
+    h('div',{class:'row',style:'margin-top:.5rem'},
+      h('button',{type:'button',class:'btn primary',onclick:function(){doSave(false)}},isDirty()||!quotes.some(function(x){return x.id===state.id})?'Save quote':'Update saved quote'),
+      h('button',{type:'button',class:'btn',onclick:function(){doSave(true)}},'Save as copy'),
+      (function(){var b=h('button',{type:'button',class:'btn danger'},'New blank quote');armed(b,'Discard unsaved changes?',function(){
+        state=blankQuote();undoSnap=null;storage.set(KEYS.draft,state);buildResearchTab();buildPricingShell();renderQuotes();toast('Blank quote started')});return b})()),
+    h('p',{class:'small',text:isDirty()?'This draft has changes that are not saved to the list yet.':'This quote matches its saved copy.'}));
+  p.append(cur);
+
+  var list=h('div',{class:'card'},h('h3',{text:'Saved on this device ('+quotes.length+')'}));
+  if(!quotes.length)list.append(h('p',{class:'small',text:'Nothing saved yet. Saved quotes stay in this browser only; use Export to back them up or move them.'}));
+  quotes.forEach(function(sq){
+    var res=null;try{res=calc(sq)}catch(e){}
+    var cl=sharingClearance(sq);
+    var info=h('div');
+    info.append(h('strong',{text:sq.name||'Untitled'}),h('div',{class:'small',text:[sq.req.service,sq.req.tier,sq.req.country].filter(Boolean).join(' · ')+' · updated '+sq.updatedAt.slice(0,10)}));
+    if(res&&res.ok){
+      info.append(h('div',{class:'small'},res.terms.map(function(t){var o=prefOption(t,sq);return t.T+'m '+money(o.rec,res.cur)}).join('  ·  ')));
+    }else info.append(h('div',{class:'small',text:'Pricing incomplete'}));
+    info.append(h('div',null,h('span',{class:'badge '+(cl.ok?'b-verified':'b-bad'),text:cl.ok?'✓ Sharing cleared':'✖ Not cleared'})));
+    var act=h('div',{class:'row'});
+    var lb=h('button',{type:'button',class:'btn'},'Load');
+    if(sq.id!==state.id&&isDirty())armed(lb,'Replace unsaved draft?',function(){loadQuote(sq)});else lb.addEventListener('click',function(){loadQuote(sq)});
+    var db=h('button',{type:'button',class:'btn danger','aria-label':'Delete '+(sq.name||'quote')},'Delete');
+    armed(db,'Confirm delete',function(){quotes=quotes.filter(function(x){return x.id!==sq.id});storage.set(KEYS.quotes,quotes);renderQuotes();toast('Quote deleted')});
+    act.append(lb,db);
+    list.append(h('div',{class:'qcard card',style:'margin:0 0 .6rem'},info,act));
+  });
+  p.append(list);
+
+  var io=h('div',{class:'card'},h('h3',{text:'Export / import (JSON)'}),
+    h('p',{class:'small',text:'Export creates a JSON backup you can import on another device. Import adds quotes; one with the same ID replaces the existing copy. Imported data is validated and treated as data only.'}),
+    h('div',{class:'row'},
+      h('button',{type:'button',class:'btn',onclick:function(){doExport('all')}},'Export all quotes'),
+      h('button',{type:'button',class:'btn',onclick:function(){doExport('current')}},'Export current quote'),
+      h('button',{type:'button',class:'btn',id:'btnCopyExp',onclick:copyExport,hidden:true},'Copy JSON')),
+    h('div',{id:'exportStatus',class:'status',role:'status',hidden:true}),
+    h('div',{class:'field',style:'margin-top:.75rem'},
+      h('label',{for:'exportBox',text:'Export JSON'}),
+      h('textarea',{id:'exportBox',class:'mono',readonly:true,rows:6,placeholder:'Export output appears here.'})),
+    h('div',{class:'field',style:'margin-top:.75rem'},
+      h('label',{for:'importBox',text:'Import JSON'}),
+      h('textarea',{id:'importBox',class:'mono',rows:6,placeholder:'Paste exported JSON here, or choose a file.',maxlength:'5000000'})),
+    h('div',{class:'row',style:'margin-top:.5rem'},
+      h('button',{type:'button',class:'btn primary',onclick:function(){doImport($('#importBox').value)}},'Import'),
+      h('button',{type:'button',class:'btn',onclick:function(){$('#impFile').click()}},'Choose file…'),
+      h('input',{type:'file',id:'impFile',accept:'.json,application/json',class:'sr-only',tabindex:'-1','aria-hidden':'true',onchange:function(e){readFile(e.target.files[0],function(t){$('#importBox').value=t;doImport(t)});e.target.value=''}})),
+    h('div',{id:'importStatus',class:'status',role:'status',hidden:true}));
+  p.append(io);
+}
+async function doExport(which){
+  var data={format:FORMAT,exportedAt:nowISO(),quotes:which==='all'?quotes:[state]};
+  if(which==='all'&&!quotes.length){toast('No saved quotes to export yet');return}
+  var text=JSON.stringify(data,null,2);
+  $('#exportBox').value=text;$('#btnCopyExp').hidden=false;
+  var st=$('#exportStatus');st.hidden=false;st.className='status';
+  var name='subscription-quotes-'+today()+'.json';
+  var r=await deliverFile(name,text);
+  if(r.declined)st.textContent='Download was declined. The JSON is in the box below; use Copy JSON.';
+  else if(r.ok&&!r.uncertain)st.textContent='Exported via the host’s save dialog ('+name+'). The JSON is also in the box below.';
+  else if(r.ok)st.textContent='A browser download of '+name+' was requested. If nothing downloaded (some embedded viewers block it), copy the JSON from the box below.';
+  else st.textContent='Could not start a download here. Copy the JSON from the box below.';
+  announce(st.textContent);
+}
+async function deliverFile(name,text){
+  if(host.downloads){
+    try{await host.downloads.save({filename:name,data:text});return {ok:true}}
+    catch(e){if(e&&e.code==='declined')return {declined:true}}
+  }
+  try{
+    var url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+    var a=h('a',{href:url,download:name});document.body.append(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    return {ok:true,uncertain:true};
+  }catch(e){return {ok:false}}
+}
+function copyExport(){
+  var t=$('#exportBox').value;
+  var done=function(){toast('JSON copied')};
+  var fail=function(){$('#exportBox').select();toast('Copy was blocked — text selected; press Ctrl/Cmd+C')};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fail);return}}catch(e){}
+  fail();
+}
+function doImport(text){
+  var st=$('#importStatus');st.hidden=false;
+  try{
+    text=String(text||'').trim();
+    if(!text)throw new Error('Nothing to import.');
+    var data;try{data=JSON.parse(text)}catch(e){throw new Error('That is not valid JSON ('+e.message+').')}
+    var list;
+    if(data&&data.format===FORMAT&&Array.isArray(data.quotes))list=data.quotes;
+    else if(Array.isArray(data))list=data;
+    else if(data&&data.req&&typeof data.req==='object')list=[data];
+    else throw new Error('Unrecognised file. Expected an export from this app (format "'+FORMAT+'").');
+    if(list.length>500)throw new Error('Too many quotes in one file (limit 500).');
+    var added=0,replaced=0,skipped=0;
+    list.forEach(function(raw){
+      var q=normalizeQuote(raw);
+      if(!q||!raw||!raw.req){skipped++;return}
+      var i=quotes.findIndex(function(x){return x.id===q.id});
+      if(i>=0){quotes[i]=q;replaced++}else{quotes.push(q);added++}
+    });
+    quotes.sort(function(a,b){return b.updatedAt.localeCompare(a.updatedAt)});
+    var ok=storage.set(KEYS.quotes,quotes);
+    renderQuotes();
+    var s2=$('#importStatus');s2.hidden=false;s2.className='status '+(skipped&&!added&&!replaced?'bad':'good');
+    s2.textContent='Imported: '+added+' added, '+replaced+' replaced, '+skipped+' skipped (invalid).'+(ok?'':' Local storage is unavailable, so these are kept for this session only.');
+    announce(s2.textContent);
+  }catch(e){
+    st.className='status bad';st.textContent='Not imported: '+(e.message||'invalid data');announce(st.textContent);
+  }
+}
+
+/* ================= boot ================= */
+function renderAll(){
+  buildResearchTab();buildPricingShell();
+  if(ui.tab==='costs')renderCosts();
+  if(ui.tab==='pricing')renderPricing();
+  if(ui.tab==='quotes')renderQuotes();
+}
+function init(){
+  var d=storage.get(KEYS.draft);var n=d&&normalizeQuote(d);if(n)state=n;
+  var qs=storage.get(KEYS.quotes);
+  if(Array.isArray(qs))quotes=qs.map(normalizeQuote).filter(Boolean);
+  var u=storage.get(KEYS.ui);if(u&&TERMS.indexOf(u.term)>=0)ui.term=u.term;
+  initTabs();
+  buildResearchTab();buildPricingShell();renderCosts();
+  var h0=location.hash.slice(1);
+  showTab(['research','costs','pricing','quotes'].indexOf(h0)>=0?h0:'research');
+  window.scrollTo(0,0);
+  updateSaveState();
+  detectCaps();initDownloads();
+}
+init();
+})();
+</script>
+</body>
+</html>
