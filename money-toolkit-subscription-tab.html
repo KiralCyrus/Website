@@ -85,6 +85,13 @@ a{color:var(--accent)}
     <p style="margin:.2rem 0;font-size:.92rem">A later research run opened seller pages and saw: <b>$1.97&ndash;$5.79 for 1 month</b> (GamsGo, G2A), <b>$4.99 for 3 months</b>, <b>$10.99 for 6 months</b> and <b>$12.52 for 12 months</b> (sponsored G2A offer; another showed $21.24). An earlier run saw higher listings (about $5&ndash;7, $12&ndash;16, $21 and $30). Warranties ranged from none to 10 or 30 days, and support can take up to three days.</p>
     <p style="margin:.2rem 0;font-size:.92rem"><b>What it means:</b> at those prices a seller loses money (about $6.79/month break-even in that run's model). The prices below are cost-based and sit <b>well above the market</b>, so most buyers will pick the cheaper listing. Do not sell at market prices.</p>
     <p class="muted" style="margin:.2rem 0">Open the listings yourself before relying on any figure here.</p>
+    <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:.4rem">
+      <div><label for="mk1">Market 1 mo ($)</label><input id="mk1" type="number" min="0" step="0.01" value="2.00"></div>
+      <div><label for="mk3">Market 3 mo ($)</label><input id="mk3" type="number" min="0" step="0.01" value="4.99"></div>
+      <div><label for="mk6">Market 6 mo ($)</label><input id="mk6" type="number" min="0" step="0.01" value="10.99"></div>
+      <div><label for="mk12">Market 12 mo ($)</label><input id="mk12" type="number" min="0" step="0.01" value="12.52"></div>
+    </div>
+    <small>Cheapest seller listings from the latest run. Change them to what you see. Leave blank to skip the comparison.</small>
   </div>
 
   <div class="note" role="note"><b>Check before you sell.</b> Disney+'s subscriber terms limit sharing to your household. Splitting one account across several customers goes beyond that. The "Extra Member" add-on is Disney's own sanctioned route (one per account, adult, same country, not already a subscriber, not available on bundles). Reselling login access is not a licence Disney grants, so selling it can get the account closed and leave you owing refunds. The prices below are a financial model, not permission.</div>
@@ -149,17 +156,21 @@ function calc(){
       if(alt>be*1.05){price=alt;var pm=(alt-F-alt*pv)/alt;tag=pm>=m*0.9?'Competitive':'Thin margin'}else{tag='Not competitive'}
     }
     var profit=price-F-price*pv, margin=profit/price, save=dTotal-price;
+    var mv=parseFloat($('mk'+T).value),mk='';
+    if(isFinite(mv)&&mv>0){mk='<dt>Market price</dt><dd>'+money(mv)+'</dd><dt>vs market</dt><dd class="'+(price>mv*1.15?'bad':'')+'">'+
+      (price>mv*1.15?(price/mv).toFixed(1)+'\u00d7 above market':price>=mv*0.85?'In line with market':'Below market')+'</dd>'+
+      (mv<be?'<dt>Market vs break-even</dt><dd class="bad">Loss-making</dd>':'')}
     var el=document.createElement('div');el.className='plan';
     el.innerHTML='<strong>'+T+(T===1?' month':' months')+'</strong><b>'+money(price)+'</b>'+
       '<span class="muted">≈ '+money(price/T)+'/mo · '+T+'-mo warranty</span>'+
       '<dl><dt>Verdict</dt><dd class="'+(tag==='Competitive'?'':'bad')+'">'+tag+'</dd>'+
       '<dt>Break-even</dt><dd>'+money(be)+'</dd><dt>Est. profit</dt><dd>'+money(profit)+'</dd>'+
       '<dt>Margin</dt><dd>'+(margin*100).toFixed(1)+'%</dd><dt>Official price</dt><dd>'+money(dTotal)+'</dd>'+
-      '<dt>Customer saves</dt><dd>'+money(save)+' ('+(save/dTotal*100).toFixed(0)+'%)</dd></dl>';
+      '<dt>Customer saves</dt><dd>'+money(save)+' ('+(save/dTotal*100).toFixed(0)+'%)</dd>'+mk+'</dl>';
     box.appendChild(el);
   });
 }
-['acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
+['mk1','mk3','mk6','mk12','acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
 $('copy').addEventListener('click',function(){
   var t=['TASK: Research thoroughly and search the web properly. Do not answer from memory. Today is '+new Date().toISOString().slice(0,10)+'.',
    'Service: '+$('svc').value+'. Official website: '+($('url').value||'not given - find the official regional site')+'. Country: '+$('cty').value+'. Package/tier: '+$('tier').value+'. Add-ons (optional): '+($('addons').value||'none')+'.',
