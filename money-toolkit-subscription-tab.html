@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Money ToolKit – Subscription Sell Price</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#14181f;--muted:#4a5565;--line:#c5ccd6;--accent:#0b5cad;--good:#0a6b3a;--warn:#8a4b00;--warnbg:#fff0d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#181e26;--text:#eaeef4;--muted:#aab4c3;--line:#3a4556;--accent:#6cb2ff;--good:#6fd79a;--warn:#ffc46b;--warnbg:#3a2a0c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mtk-sub{max-width:760px;margin:0 auto;padding:1rem}
+h2{margin:.2rem 0 1rem;font-size:1.3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:.6rem 0 .2rem}
+input,textarea{width:100%;min-height:44px;padding:.5rem .65rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+small,.muted{color:var(--muted);font-size:.85rem}
+.note{background:var(--warnbg);border-left:5px solid var(--warn);padding:.6rem .8rem;border-radius:6px;margin:.6rem 0;font-size:.92rem}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.plan{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:.7rem;background:var(--card)}
+.plan b{display:block;font-size:1.7rem;line-height:1.2}
+.plan dl{margin:.4rem 0 0;font-size:.85rem;display:grid;grid-template-columns:1fr auto;gap:.1rem .5rem}
+.plan dd{margin:0;text-align:right;font-weight:600}
+.bad{color:#a4161a;font-weight:700}
+.btn{min-height:44px;padding:.5rem 1rem;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+@media(prefers-color-scheme:dark){.btn{color:#06192e}}
+details{margin-top:.6rem}summary{cursor:pointer;font-weight:600;min-height:32px}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid #c25e00;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="mtk-sub">
+  <h2>Subscription sell price</h2>
+
+  <div class="card">
+    <div class="row">
+      <div><label for="svc">Service name</label><input id="svc" value="Disney+"></div>
+      <div><label for="url">Official website URL (optional)</label><input id="url" value="https://www.disneyplus.com" inputmode="url"></div>
+      <div><label for="cty">Country</label><input id="cty" value="USA"></div>
+      <div><label for="tier">Package / tier</label><input id="tier" value="Premium"></div>
+    </div>
+    <label for="addons">Add-ons</label>
+    <input id="addons" value="Extra Member × 1">
+    <p style="margin:.7rem 0 0"><button class="btn" id="copy" type="button">Copy research request</button>
+    <small id="copied" role="status"></small></p>
+    <small>This page cannot browse by itself. Copy the request, send it to your AI assistant, then enter the prices it finds below.</small>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 .3rem">Researched prices <small>(checked 2026-12-16)</small></h3>
+    <ul style="margin:.2rem 0 .6rem;padding-left:1.2rem;font-size:.92rem">
+      <li>Premium (no ads): <b>$21.49/month</b> or $214.99/year — from the official
+        <a href="https://help.disneyplus.com/article/disneyplus-en-us-price?lv=true" target="_blank" rel="noopener noreferrer">Disney+ plans and prices</a> page, as shown in search results. Confirm on the page before selling.</li>
+      <li>Extra Member add-on for Premium: <b>$9.99/month</b> — from
+        <a href="https://www.tomsguide.com/entertainment/disney-plus/disney-plus-password-sharing-crackdown-is-here-heres-what-the-paid-sharing-program-costs" target="_blank" rel="noopener noreferrer">2024 launch coverage</a>; <b>not re-verified</b>, check your account for the live price.</li>
+    </ul>
+    <div class="row">
+      <div><label for="cost">Your cost per customer / month ($)</label><input id="cost" type="number" step="0.01" min="0" value="9.99"><small>Extra Member price (assumption: sellers add the customer as an Extra Member).</small></div>
+      <div><label for="direct">Customer's direct price / month ($)</label><input id="direct" type="number" step="0.01" min="0" value="21.49"><small>Official Premium price (what they'd pay alone).</small></div>
+      <div><label for="margin">Target profit margin (%)</label><input id="margin" type="number" min="0" max="80" value="30"></div>
+    </div>
+    <details><summary>Advanced assumptions</summary>
+      <div class="row">
+        <div><label for="fee">Payment fee (%)</label><input id="fee" type="number" step="0.1" min="0" value="3"></div>
+        <div><label for="fix">Fixed fee per sale ($)</label><input id="fix" type="number" step="0.01" min="0" value="0.30"></div>
+        <div><label for="sup">Support cost (% of provider cost)</label><input id="sup" type="number" step="0.5" min="0" value="5"></div>
+        <div><label for="inc">Price-increase allowance (% per year)</label><input id="inc" type="number" step="0.5" min="0" value="8"></div>
+        <div><label for="clm">Warranty claim chance (% per month)</label><input id="clm" type="number" step="0.1" min="0" value="1.5"></div>
+        <div><label for="ref">Average refund per claim (%)</label><input id="ref" type="number" min="0" max="100" value="50"></div>
+      </div>
+      <small>All of these are estimates, not verified facts. Sales tax is not included.</small>
+    </details>
+  </div>
+
+  <div class="note" role="note"><b>Check before you sell.</b> Disney+'s subscriber terms limit sharing to your household. The "Extra Member" add-on is Disney's own sanctioned route (one per account, adult, same country, not already a subscriber, not available on bundles). Reselling login access is not a licence Disney grants, so selling it can get the account closed and leave you owing refunds. The prices below are a financial model, not permission.</div>
+
+  <div class="card">
+    <h3 style="margin:0 0 .6rem">Suggested sell price &amp; warranty</h3>
+    <div class="plans" id="plans" aria-live="polite"></div>
+    <p class="muted" style="margin:.8rem 0 0"><b>Warranty (each plan):</b> covers the whole period you pay for. Reply within 24 hours; restore or replace access within 72 hours; otherwise refund the unused part (price × days left ÷ total days). This is your own promise, separate from anything Disney offers.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var TERMS=[1,3,6,12];
+function n(id){var v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:NaN}
+function charm(p){ // round up to an attractive price ending in .99 / .49
+  var step=p<10?0.5:p<100?1:5;
+  var r=Math.ceil(p/step-1e-9)*step-0.01;
+  return +(r<p?r+step:r).toFixed(2);
+}
+function money(v){return '$'+v.toFixed(2)}
+function calc(){
+  var cost=n('cost'),direct=n('direct'),m=n('margin')/100,fee=n('fee')/100,fix=n('fix'),
+      sup=n('sup')/100,inc=n('inc')/100,clm=n('clm')/100,ref=n('ref')/100;
+  var box=$('plans');box.textContent='';
+  if([cost,direct,m,fee,fix,sup,inc,clm,ref].some(isNaN)||m>=0.8){
+    box.textContent='Enter valid numbers (margin under 80%).';return}
+  TERMS.forEach(function(T){
+    var prov=cost*T;                              // full period funded
+    var increase=prov*inc*T/12;
+    var support=prov*sup;
+    var cp=Math.min(1,clm*T);                     // warranty covers the full period
+    var repl=cp*cost;                             // cost to restore/replace per claim
+    var F=prov+increase+support+repl+fix;
+    var pv=fee+cp*ref;
+    var be=F/(1-pv);
+    var price=charm(F/(1-pv-m));
+    var profit=price-(F)-price*pv;
+    var margin=profit/price;
+    var dTotal=direct*T, save=dTotal-price;
+    var el=document.createElement('div');el.className='plan';
+    el.innerHTML='<strong>'+T+(T===1?' month':' months')+'</strong><b>'+money(price)+'</b>'+
+      '<span class="muted">≈ '+money(price/T)+'/mo · '+T+'-mo warranty</span>'+
+      '<dl><dt>Break-even</dt><dd>'+money(be)+'</dd><dt>Est. profit</dt><dd>'+money(profit)+'</dd>'+
+      '<dt>Margin</dt><dd>'+(margin*100).toFixed(1)+'%</dd><dt>Direct price</dt><dd>'+money(dTotal)+'</dd>'+
+      '<dt>Customer saves</dt><dd class="'+(save<0?'bad':'')+'">'+money(save)+'</dd></dl>';
+    box.appendChild(el);
+  });
+}
+['cost','direct','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
+$('copy').addEventListener('click',function(){
+  var t='Research current official pricing. Service: '+$('svc').value+'; website: '+($('url').value||'find the official site')+
+   '; country: '+$('cty').value+'; tier: '+$('tier').value+'; add-ons: '+$('addons').value+
+   '. Give monthly/annual price, tax treatment, promotions, add-on prices, and what the terms say about sharing or resale, each with a source link and date checked.';
+  var ok=function(){$('copied').textContent=' Copied.'},no=function(){$('copied').textContent=' Copy was blocked — select the text manually.';};
+  try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}
+});
+calc();
+})();
+</script>
+</body>
+</html>
