@@ -109,6 +109,7 @@ a{color:var(--accent)}
 
   <div class="card">
     <h3 style="margin:0 0 .6rem">Suggested sell price &amp; warranty</h3>
+    <div class="note" id="viab" role="status" hidden></div>
     <div class="plans" id="plans" aria-live="polite"></div>
     <p class="muted" style="margin:.8rem 0 0"><b>Warranty (each plan):</b> covers the whole period you pay for. Reply within 24 hours; restore or replace access within 48 hours; otherwise refund the unused part (price × days left ÷ total days). This is your own promise, separate from anything Disney offers.</p>
   </div>
@@ -135,6 +136,8 @@ function calc(){
   var acct=n('acct'),extra=n('extra'),annual=n('annual'),seats=n('seats'),occ=n('occ')/100,mind=n('mind')/100,m=n('margin')/100,
       fee=n('fee')/100,fix=n('fix'),sup=n('sup')/100,inc=n('inc')/100,clm=n('clm')/100,ref=n('ref')/100;
   var box=$('plans');box.textContent='';
+  var vb=$('viab');if(vb){vb.hidden=true;vb.textContent=''}
+  var lossN=0,mkN=0;
   if([acct,extra,annual,seats,occ,mind,m,fee,fix,sup,inc,clm,ref].some(isNaN)||m>=0.8||seats<1||occ<=0){
     box.textContent='Enter valid numbers (margin under 80%, at least 1 customer).';return}
   var d=seats*occ;
@@ -157,6 +160,7 @@ function calc(){
     }
     var profit=price-F-price*pv, margin=profit/price, save=dTotal-price;
     var mv=parseFloat($('mk'+T).value),mk='';
+    if(isFinite(mv)&&mv>0){mkN++;if(mv<be)lossN++}
     if(isFinite(mv)&&mv>0){mk='<dt>Market price</dt><dd>'+money(mv)+'</dd><dt>vs market</dt><dd class="'+(price>mv*1.15?'bad':'')+'">'+
       (price>mv*1.15?(price/mv).toFixed(1)+'\u00d7 above market':price>=mv*0.85?'In line with market':'Below market')+'</dd>'+
       (mv<be?'<dt>Market vs break-even</dt><dd class="bad">Loss-making</dd>':'')}
@@ -169,6 +173,7 @@ function calc(){
       '<dt>Customer saves</dt><dd>'+money(save)+' ('+(save/dTotal*100).toFixed(0)+'%)</dd>'+mk+'</dl>';
     box.appendChild(el);
   });
+  if(vb&&mkN>0){vb.hidden=false;vb.textContent=lossN===mkN?'Not viable at market prices: the market price is below your break-even for every term. Selling at those prices loses money, and your cost-based prices below are well above what buyers can find elsewhere.':lossN>0?'Mixed: the market price is below your break-even for '+lossN+' of '+mkN+' terms. Check each plan before selling.':'Market prices are above your break-even for every term, so a profit is possible at or near market.'}
 }
 ['mk1','mk3','mk6','mk12','acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
 $('copy').addEventListener('click',function(){
