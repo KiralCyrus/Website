@@ -54,12 +54,15 @@ a{color:var(--accent)}
     <ul style="margin:.2rem 0 .6rem;padding-left:1.2rem;font-size:.92rem">
       <li>Premium (no ads): <b>$21.49/month</b> or $214.99/year — from the official
         <a href="https://help.disneyplus.com/article/disneyplus-en-us-price?lv=true" target="_blank" rel="noopener noreferrer">Disney+ plans and prices</a> page, as shown in search results. Confirm on the page before selling.</li>
-      <li>Extra Member add-on for Premium: <b>$9.99/month</b> — from
+      <li>Official sanctioned alternative, Extra Member add-on for Premium: <b>$9.99/month</b> — from
         <a href="https://www.tomsguide.com/entertainment/disney-plus/disney-plus-password-sharing-crackdown-is-here-heres-what-the-paid-sharing-program-costs" target="_blank" rel="noopener noreferrer">2024 launch coverage</a>; <b>not re-verified</b>, check your account for the live price.</li>
     </ul>
     <div class="row">
-      <div><label for="cost">Your cost per customer / month ($)</label><input id="cost" type="number" step="0.01" min="0" value="9.99"><small>Extra Member price (assumption: sellers add the customer as an Extra Member).</small></div>
-      <div><label for="direct">Customer's direct price / month ($)</label><input id="direct" type="number" step="0.01" min="0" value="21.49"><small>Official Premium price (what they'd pay alone).</small></div>
+      <div><label for="acct">Account cost / month ($)</label><input id="acct" type="number" step="0.01" min="0" value="21.49"><small>Official Premium monthly price.</small></div>
+      <div><label for="annual">Account cost / year ($)</label><input id="annual" type="number" step="0.01" min="0" value="214.99"><small>Official annual price, used for 12-month plans.</small></div>
+      <div><label for="seats">Customers sharing one account</label><input id="seats" type="number" step="1" min="1" max="10" value="4"><small>Assumption: Premium allows about 4 simultaneous streams. Confirm on the official page.</small></div>
+      <div><label for="occ">Average seats filled (%)</label><input id="occ" type="number" min="10" max="100" value="85"><small>Empty seats raise your cost per customer.</small></div>
+      <div><label for="mind">Minimum discount vs official (%)</label><input id="mind" type="number" min="0" max="90" value="40"><small>Buyers of a shared login expect a big saving.</small></div>
       <div><label for="margin">Target profit margin (%)</label><input id="margin" type="number" min="0" max="80" value="30"></div>
     </div>
     <details><summary>Advanced assumptions</summary>
@@ -75,7 +78,7 @@ a{color:var(--accent)}
     </details>
   </div>
 
-  <div class="note" role="note"><b>Check before you sell.</b> Disney+'s subscriber terms limit sharing to your household. The "Extra Member" add-on is Disney's own sanctioned route (one per account, adult, same country, not already a subscriber, not available on bundles). Reselling login access is not a licence Disney grants, so selling it can get the account closed and leave you owing refunds. The prices below are a financial model, not permission.</div>
+  <div class="note" role="note"><b>Check before you sell.</b> Disney+'s subscriber terms limit sharing to your household. Splitting one account across several customers goes beyond that. The "Extra Member" add-on is Disney's own sanctioned route (one per account, adult, same country, not already a subscriber, not available on bundles). Reselling login access is not a licence Disney grants, so selling it can get the account closed and leave you owing refunds. The prices below are a financial model, not permission.</div>
 
   <div class="card">
     <h3 style="margin:0 0 .6rem">Suggested sell price &amp; warranty</h3>
@@ -95,35 +98,48 @@ function charm(p){ // round up to an attractive price ending in .99 / .49
   return +(r<p?r+step:r).toFixed(2);
 }
 function money(v){return '$'+v.toFixed(2)}
+function charmDown(p){
+  var step=p<10?0.5:p<100?1:5;
+  var r=Math.ceil(p/step-1e-9)*step-0.01;
+  while(r>p+1e-9)r-=step;
+  return +r.toFixed(2);
+}
 function calc(){
-  var cost=n('cost'),direct=n('direct'),m=n('margin')/100,fee=n('fee')/100,fix=n('fix'),
-      sup=n('sup')/100,inc=n('inc')/100,clm=n('clm')/100,ref=n('ref')/100;
+  var acct=n('acct'),annual=n('annual'),seats=n('seats'),occ=n('occ')/100,mind=n('mind')/100,m=n('margin')/100,
+      fee=n('fee')/100,fix=n('fix'),sup=n('sup')/100,inc=n('inc')/100,clm=n('clm')/100,ref=n('ref')/100;
   var box=$('plans');box.textContent='';
-  if([cost,direct,m,fee,fix,sup,inc,clm,ref].some(isNaN)||m>=0.8){
-    box.textContent='Enter valid numbers (margin under 80%).';return}
+  if([acct,annual,seats,occ,mind,m,fee,fix,sup,inc,clm,ref].some(isNaN)||m>=0.8||seats<1||occ<=0){
+    box.textContent='Enter valid numbers (margin under 80%, at least 1 customer).';return}
+  var d=seats*occ;
   TERMS.forEach(function(T){
-    var prov=cost*T;                              // full period funded
+    var perCust=(T===12?annual/12:acct)/d;         // your cost per customer-month
+    var prov=perCust*T;                              // full period funded
     var increase=prov*inc*T/12;
     var support=prov*sup;
-    var cp=Math.min(1,clm*T);                     // warranty covers the full period
-    var repl=cp*cost;                             // cost to restore/replace per claim
+    var cp=Math.min(1,clm*T);                        // warranty covers the full period
+    var repl=cp*perCust;
     var F=prov+increase+support+repl+fix;
     var pv=fee+cp*ref;
     var be=F/(1-pv);
-    var price=charm(F/(1-pv-m));
-    var profit=price-(F)-price*pv;
-    var margin=profit/price;
-    var dTotal=direct*T, save=dTotal-price;
+    var dTotal=T===12?Math.min(acct*12,annual):acct*T; // best official price for the period
+    var cap=dTotal*(1-mind);                         // highest price that still looks like a deal
+    var cand=charm(F/(1-pv-m)),price=cand,tag='Competitive';
+    if(cand>cap){
+      var alt=charmDown(cap);
+      if(alt>be*1.05){price=alt;var pm=(alt-F-alt*pv)/alt;tag=pm>=m*0.9?'Competitive':'Thin margin'}else{tag='Not competitive'}
+    }
+    var profit=price-F-price*pv, margin=profit/price, save=dTotal-price;
     var el=document.createElement('div');el.className='plan';
     el.innerHTML='<strong>'+T+(T===1?' month':' months')+'</strong><b>'+money(price)+'</b>'+
       '<span class="muted">≈ '+money(price/T)+'/mo · '+T+'-mo warranty</span>'+
-      '<dl><dt>Break-even</dt><dd>'+money(be)+'</dd><dt>Est. profit</dt><dd>'+money(profit)+'</dd>'+
-      '<dt>Margin</dt><dd>'+(margin*100).toFixed(1)+'%</dd><dt>Direct price</dt><dd>'+money(dTotal)+'</dd>'+
-      '<dt>Customer saves</dt><dd class="'+(save<0?'bad':'')+'">'+money(save)+'</dd></dl>';
+      '<dl><dt>Verdict</dt><dd class="'+(tag==='Competitive'?'':'bad')+'">'+tag+'</dd>'+
+      '<dt>Break-even</dt><dd>'+money(be)+'</dd><dt>Est. profit</dt><dd>'+money(profit)+'</dd>'+
+      '<dt>Margin</dt><dd>'+(margin*100).toFixed(1)+'%</dd><dt>Official price</dt><dd>'+money(dTotal)+'</dd>'+
+      '<dt>Customer saves</dt><dd>'+money(save)+' ('+(save/dTotal*100).toFixed(0)+'%)</dd></dl>';
     box.appendChild(el);
   });
 }
-['cost','direct','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
+['acct','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
 $('copy').addEventListener('click',function(){
   var t='Research current official pricing. Service: '+$('svc').value+'; website: '+($('url').value||'find the official site')+
    '; country: '+$('cty').value+'; tier: '+$('tier').value+'; add-ons: '+$('addons').value+
