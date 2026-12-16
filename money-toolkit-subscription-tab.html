@@ -52,14 +52,16 @@ a{color:var(--accent)}
   <div class="card">
     <h3 style="margin:0 0 .3rem">Researched prices <small>(checked 2026-12-16)</small></h3>
     <ul style="margin:.2rem 0 .6rem;padding-left:1.2rem;font-size:.92rem">
-      <li>Premium (no ads): <b>$21.49/month</b> or $214.99/year — from the official
-        <a href="https://help.disneyplus.com/article/disneyplus-en-us-price?lv=true" target="_blank" rel="noopener noreferrer">Disney+ plans and prices</a> page, as shown in search results. Confirm on the page before selling.</li>
-      <li>Official sanctioned alternative, Extra Member add-on for Premium: <b>$9.99/month</b> — from
-        <a href="https://www.tomsguide.com/entertainment/disney-plus/disney-plus-password-sharing-crackdown-is-here-heres-what-the-paid-sharing-program-costs" target="_blank" rel="noopener noreferrer">2024 launch coverage</a>; <b>not re-verified</b>, check your account for the live price.</li>
+      <li>Premium (no ads): <b>$21.49/month</b> or <b>$214.99/year</b> (annual is about 16.6% cheaper). Source: <a href="https://help.disneyplus.com/article/disneyplus-en-us-price?lv=true" target="_blank" rel="noopener noreferrer">Disney+ plans and prices</a>. One summary card on that page showed $18.99, which conflicts with its own table.</li>
+      <li>Extra Member for Premium: <b>$9.99/month</b>, billed monthly even on an annual plan. One per account, adult, same country, no active Disney+/Hulu/ESPN subscription, own login, <b>one stream</b>.</li>
+      <li>No current free trial or standalone Premium promotion found. Whether displayed prices include tax: not confirmed, so tax is excluded below.</li>
+      <li>Disney+/Hulu Premium bundle: $19.99–$21.99 (the pages disagree). Verify before comparing.</li>
     </ul>
+    <small>Cross-checked by two separate AI research runs on 2026-12-16. Open the official pages to confirm before selling.</small>
     <div class="row">
       <div><label for="acct">Account cost / month ($)</label><input id="acct" type="number" step="0.01" min="0" value="21.49"><small>Official Premium monthly price.</small></div>
       <div><label for="annual">Account cost / year ($)</label><input id="annual" type="number" step="0.01" min="0" value="214.99"><small>Official annual price, used for 12-month plans.</small></div>
+      <div><label for="extra">Extra Member / month ($)</label><input id="extra" type="number" step="0.01" min="0" value="9.99"><small>Add-on in your cost. Billed monthly even on an annual plan. Use 0 if you don't buy it.</small></div>
       <div><label for="seats">Customers sharing one account</label><input id="seats" type="number" step="1" min="1" max="10" value="4"><small>Assumption: Premium allows about 4 simultaneous streams. Confirm on the official page.</small></div>
       <div><label for="occ">Average seats filled (%)</label><input id="occ" type="number" min="10" max="100" value="85"><small>Empty seats raise your cost per customer.</small></div>
       <div><label for="mind">Minimum discount vs official (%)</label><input id="mind" type="number" min="0" max="90" value="40"><small>Buyers of a shared login expect a big saving.</small></div>
@@ -81,9 +83,20 @@ a{color:var(--accent)}
   <div class="note" role="note"><b>Check before you sell.</b> Disney+'s subscriber terms limit sharing to your household. Splitting one account across several customers goes beyond that. The "Extra Member" add-on is Disney's own sanctioned route (one per account, adult, same country, not already a subscriber, not available on bundles). Reselling login access is not a licence Disney grants, so selling it can get the account closed and leave you owing refunds. The prices below are a financial model, not permission.</div>
 
   <div class="card">
+    <h3 style="margin:0 0 .4rem">Top risks</h3>
+    <ul style="margin:0;padding-left:1.2rem;font-size:.92rem">
+      <li><b>Terms:</b> the subscriber agreement allows personal, noncommercial use only. Selling shared logins is not permitted and can end the account without refund.</li>
+      <li><b>Seats vs rules:</b> the Extra Member is one outside-household person with one stream. Four paying customers on one account does not fit the permitted setup.</li>
+      <li><b>Thin margin:</b> with the Extra Member in your cost and a 40% discount floor, margins land near 12–16% and the 12-month plan is not feasible.</li>
+      <li><b>Price rises and tax:</b> an increase above the 8% allowance, or sales tax you absorb, can erase the profit.</li>
+      <li><b>Payments:</b> blocked logins raise disputes and chargebacks.</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <h3 style="margin:0 0 .6rem">Suggested sell price &amp; warranty</h3>
     <div class="plans" id="plans" aria-live="polite"></div>
-    <p class="muted" style="margin:.8rem 0 0"><b>Warranty (each plan):</b> covers the whole period you pay for. Reply within 24 hours; restore or replace access within 72 hours; otherwise refund the unused part (price × days left ÷ total days). This is your own promise, separate from anything Disney offers.</p>
+    <p class="muted" style="margin:.8rem 0 0"><b>Warranty (each plan):</b> covers the whole period you pay for. Reply within 24 hours; restore or replace access within 48 hours; otherwise refund the unused part (price × days left ÷ total days). This is your own promise, separate from anything Disney offers.</p>
   </div>
 </div>
 
@@ -93,26 +106,26 @@ var $=function(i){return document.getElementById(i)};
 var TERMS=[1,3,6,12];
 function n(id){var v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:NaN}
 function charm(p){ // round up to an attractive price ending in .99 / .49
-  var step=p<10?0.5:p<100?1:5;
+  var step=p<100?0.5:1;
   var r=Math.ceil(p/step-1e-9)*step-0.01;
   return +(r<p?r+step:r).toFixed(2);
 }
 function money(v){return '$'+v.toFixed(2)}
 function charmDown(p){
-  var step=p<10?0.5:p<100?1:5;
+  var step=p<100?0.5:1;
   var r=Math.ceil(p/step-1e-9)*step-0.01;
   while(r>p+1e-9)r-=step;
   return +r.toFixed(2);
 }
 function calc(){
-  var acct=n('acct'),annual=n('annual'),seats=n('seats'),occ=n('occ')/100,mind=n('mind')/100,m=n('margin')/100,
+  var acct=n('acct'),extra=n('extra'),annual=n('annual'),seats=n('seats'),occ=n('occ')/100,mind=n('mind')/100,m=n('margin')/100,
       fee=n('fee')/100,fix=n('fix'),sup=n('sup')/100,inc=n('inc')/100,clm=n('clm')/100,ref=n('ref')/100;
   var box=$('plans');box.textContent='';
-  if([acct,annual,seats,occ,mind,m,fee,fix,sup,inc,clm,ref].some(isNaN)||m>=0.8||seats<1||occ<=0){
+  if([acct,extra,annual,seats,occ,mind,m,fee,fix,sup,inc,clm,ref].some(isNaN)||m>=0.8||seats<1||occ<=0){
     box.textContent='Enter valid numbers (margin under 80%, at least 1 customer).';return}
   var d=seats*occ;
   TERMS.forEach(function(T){
-    var perCust=(T===12?annual/12:acct)/d;         // your cost per customer-month
+    var perCust=((T===12?annual/12:acct)+extra)/d;         // your cost per customer-month
     var prov=perCust*T;                              // full period funded
     var increase=prov*inc*T/12;
     var support=prov*sup;
@@ -139,7 +152,7 @@ function calc(){
     box.appendChild(el);
   });
 }
-['acct','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
+['acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
 $('copy').addEventListener('click',function(){
   var t='Research current official pricing. Service: '+$('svc').value+'; website: '+($('url').value||'find the official site')+
    '; country: '+$('cty').value+'; tier: '+$('tier').value+'; add-ons: '+$('addons').value+
