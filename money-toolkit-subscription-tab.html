@@ -46,7 +46,7 @@ a{color:var(--accent)}
     <input id="addons" value="">
     <p style="margin:.7rem 0 0"><button class="btn" id="copy" type="button">Copy research request</button>
     <small id="copied" role="status"></small></p>
-    <small>This page cannot browse by itself. Copy the request, send it to your AI assistant, then enter the prices it finds below.</small>
+    <small>This page cannot browse by itself. The request asks for thorough, current research of package and add-on prices. Send it to your AI assistant, then enter the prices it finds below.</small>
   </div>
 
   <div class="card">
@@ -160,9 +160,16 @@ function calc(){
 }
 ['acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
 $('copy').addEventListener('click',function(){
-  var t='Research current official pricing. Service: '+$('svc').value+'; website: '+($('url').value||'find the official site')+
-   '; country: '+$('cty').value+'; tier: '+$('tier').value+'; add-ons: '+$('addons').value+
-   '. Give monthly/annual price, tax treatment, promotions, add-on prices, and what the terms say about sharing or resale, each with a source link and date checked.';
+  var t=['TASK: Research thoroughly and search the web properly. Do not answer from memory. Today is '+new Date().toISOString().slice(0,10)+'.',
+   'Service: '+$('svc').value+'. Official website: '+($('url').value||'not given - find the official regional site')+'. Country: '+$('cty').value+'. Package/tier: '+$('tier').value+'. Add-ons (optional): '+($('addons').value||'none')+'.',
+   '',
+   'RESEARCH THOROUGHLY, using the official regional pages first, and open several pages (price page, help center, subscriber agreement, sign-up/checkout page):',
+   '1. CURRENT package prices: monthly and annual price for this exact tier, billing period, renewal price, promotions or bundles, minimum commitment, and tax treatment.',
+   '2. CURRENT add-on prices: the price and billing period of every add-on (for example an Extra Member or extra seat), its rules and limits, and whether it is charged on top of the plan price or included in it.',
+   '3. Sharing and resale: what the terms say about sharing outside the household and about resale. Quote the wording.',
+   '4. Market check: what sellers publicly charge for shared access. Only report listings you actually opened.',
+   '',
+   'RULES: Give a source link and the date checked for every price. If official pages conflict, say so and say which you trust and why. Check that figures are current and not from old articles. Mark each fact VERIFIED (read on a cited page today) or NOT FOUND. Never invent prices or links.'].join('\n');
   var ok=function(){$('copied').textContent=' Copied.'},no=function(){$('copied').textContent=' Copy was blocked — select the text manually.';};
   try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}
 });
