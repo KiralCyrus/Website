@@ -172,6 +172,7 @@ function calc(){
       if(alt>be*1.05){price=alt;var pm=(alt-F-alt*pv)/alt;tag=pm>=m*0.9?'Competitive':'Thin margin'}else{tag='Not competitive'}
     }
     var profit=price-F-price*pv, margin=profit/price, save=dTotal-price;
+    var simple=whole()?Math.ceil(prov/(1-m)-1e-9):charm(prov/(1-m));  // your plain cost plus the target profit, no fees or reserves
     var mv=parseFloat($('mk'+T).value),mk='';
     if(isFinite(mv)&&mv>0){mkN++;if(mv<be)lossN++}
     if(isFinite(mv)&&mv>0){mk='<dt>Market price</dt><dd>'+money(mv)+'</dd><dt>vs market</dt><dd class="'+(price>mv*1.15?'bad':'')+'">'+
@@ -180,15 +181,20 @@ function calc(){
     var el=document.createElement('div');el.className='plan';
     el.innerHTML='<strong>'+T+(T===1?' month':' months')+'</strong><b>'+money(price)+'</b>'+
       '<span class="muted">≈ '+money(price/T)+'/mo · '+T+'-mo warranty</span>'+
+      (price>dTotal?'<span class="bad" style="display:block;font-size:.85rem">Above the official price: buyers can get this cheaper from the provider.</span>':'')+
       '<dl><dt>Verdict</dt><dd class="'+(tag==='Competitive'?'':'bad')+'">'+tag+'</dd>'+
       '<dt>Break-even</dt><dd>'+money(be)+'</dd><dt>Est. profit</dt><dd>'+money(profit)+'</dd>'+
       '<dt>Margin</dt><dd>'+(margin*100).toFixed(1)+'%</dd><dt>Official price</dt><dd>'+money(dTotal)+'</dd>'+
-      '<dt>Customer saves</dt><dd>'+money(save)+' ('+(save/dTotal*100).toFixed(0)+'%)</dd>'+mk+'</dl>';
+      (save>=0?'<dt>Customer saves</dt><dd>'+money(save)+' ('+(save/dTotal*100).toFixed(0)+'%)</dd>':'<dt>Customer pays more</dt><dd class="bad">'+money(-save)+' ('+(-save/dTotal*100).toFixed(0)+'%)</dd>')+
+      '<dt>Simple price (cost \u00f7 (1\u2212margin))</dt><dd>'+money(simple)+'</dd>'+mk+'</dl>';
     box.appendChild(el);
   });
   if(vb&&mkN>0){vb.hidden=false;vb.textContent=lossN===mkN?'Not viable at market prices: the market price is below your break-even for every term. Selling at those prices loses money, and your cost-based prices below are well above what buyers can find elsewhere.':lossN>0?'Mixed: the market price is below your break-even for '+lossN+' of '+mkN+' terms. Check each plan before selling.':'Market prices are above your break-even for every term, so a profit is possible at or near market.'}
 }
 ['basis','cur','mk1','mk3','mk6','mk12','acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
+$('cur').addEventListener('input',function(){ // the market fields hold dollar prices for Disney+, so clear them in another currency
+  if(cur()!=='$'&&cur()!==''){['mk1','mk3','mk6','mk12'].forEach(function(i){$(i).value=''});calc()}
+});
 $('copy').addEventListener('click',function(){
   var t=['TASK: Research thoroughly and search the web properly. Do not answer from memory. Today is '+new Date().toISOString().slice(0,10)+'.',
    'Service: '+$('svc').value+'. Official website: '+($('url').value||'not given - find the official regional site')+'. Country: '+$('cty').value+'. Package/tier: '+$('tier').value+'. Add-ons (optional): '+($('addons').value||'none')+'.',
