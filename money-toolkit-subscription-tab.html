@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 ui-sans-serif
 h2{margin:.2rem 0 1rem;font-size:1.3rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}
 label{display:block;font-weight:600;font-size:.9rem;margin:.6rem 0 .2rem}
-input,textarea{width:100%;min-height:44px;padding:.5rem .65rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:.5rem .65rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 @media(max-width:520px){.row{grid-template-columns:1fr}}
 small,.muted{color:var(--muted);font-size:.85rem}
@@ -59,18 +59,20 @@ a{color:var(--accent)}
     </ul>
     <small>Cross-checked by two separate AI research runs on 2026-12-16. Open the official pages to confirm before selling.</small>
     <div class="row">
-      <div><label for="acct">Account cost / month ($)</label><input id="acct" type="number" step="0.01" min="0" value="21.49"><small>Official Premium monthly price.</small></div>
-      <div><label for="annual">Account cost / year ($)</label><input id="annual" type="number" step="0.01" min="0" value="214.99"><small>Official annual price, used for 12-month plans.</small></div>
-      <div><label for="extra">Extra Member / month ($, optional)</label><input id="extra" type="number" step="0.01" min="0" value="0"><small>Optional add-on, off by default. Enter 9.99 to include it in your cost (billed monthly even on an annual plan).</small></div>
+      <div><label for="acct">Account cost / month (your currency)</label><input id="acct" type="number" step="0.01" min="0" value="21.49"><small>Official Premium monthly price.</small></div>
+      <div><label for="annual">Account cost / year (your currency)</label><input id="annual" type="number" step="0.01" min="0" value="214.99"><small>Official annual price, used for 12-month plans.</small></div>
+      <div><label for="extra">Extra Member / month (optional)</label><input id="extra" type="number" step="0.01" min="0" value="0"><small>Optional add-on, off by default. Enter 9.99 to include it in your cost (billed monthly even on an annual plan).</small></div>
       <div><label for="seats">Customers sharing one account</label><input id="seats" type="number" step="1" min="1" max="10" value="4"><small>Assumption: Premium allows about 4 simultaneous streams. Confirm on the official page.</small></div>
       <div><label for="occ">Average seats filled (%)</label><input id="occ" type="number" min="10" max="100" value="85"><small>Empty seats raise your cost per customer.</small></div>
       <div><label for="mind">Minimum discount vs official (%)</label><input id="mind" type="number" min="0" max="90" value="40"><small>Buyers of a shared login expect a big saving.</small></div>
-      <div><label for="margin">Target profit margin (%)</label><input id="margin" type="number" min="0" max="80" value="30"></div>
+      <div><label for="margin">Target profit (%)</label><input id="margin" type="number" min="0" max="500" value="30"></div>
+      <div><label for="basis">Profit is measured as</label><select id="basis"><option value="margin">Margin on selling price (max 79%)</option><option value="markup">Markup on cost (100% = price is double the cost)</option></select><small>"Make 100% profit" usually means markup: sell at twice the cost, which is a 50% margin.</small></div>
+      <div><label for="cur">Currency symbol</label><input id="cur" value="$" maxlength="4"><small>Use ₹ for rupees. Then enter every price and fee in rupees.</small></div>
     </div>
     <details><summary>Advanced assumptions</summary>
       <div class="row">
         <div><label for="fee">Payment fee (%)</label><input id="fee" type="number" step="0.1" min="0" value="3"></div>
-        <div><label for="fix">Fixed fee per sale ($)</label><input id="fix" type="number" step="0.01" min="0" value="0.30"></div>
+        <div><label for="fix">Fixed fee per sale (your currency)</label><input id="fix" type="number" step="0.01" min="0" value="0.30"></div>
         <div><label for="sup">Support cost (% of provider cost)</label><input id="sup" type="number" step="0.5" min="0" value="5"></div>
         <div><label for="inc">Price-increase allowance (% per year)</label><input id="inc" type="number" step="0.5" min="0" value="8"></div>
         <div><label for="clm">Warranty claim chance (% per month)</label><input id="clm" type="number" step="0.1" min="0" value="1.5"></div>
@@ -86,10 +88,10 @@ a{color:var(--accent)}
     <p style="margin:.2rem 0;font-size:.92rem"><b>What it means:</b> at those prices a seller loses money (about $6.79/month break-even in that run's model). The prices below are cost-based and sit <b>well above the market</b>, so most buyers will pick the cheaper listing. Do not sell at market prices.</p>
     <p class="muted" style="margin:.2rem 0">Open the listings yourself before relying on any figure here.</p>
     <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:.4rem">
-      <div><label for="mk1">Market 1 mo ($)</label><input id="mk1" type="number" min="0" step="0.01" value="2.00"></div>
-      <div><label for="mk3">Market 3 mo ($)</label><input id="mk3" type="number" min="0" step="0.01" value="4.99"></div>
-      <div><label for="mk6">Market 6 mo ($)</label><input id="mk6" type="number" min="0" step="0.01" value="10.99"></div>
-      <div><label for="mk12">Market 12 mo ($)</label><input id="mk12" type="number" min="0" step="0.01" value="12.52"></div>
+      <div><label for="mk1">Market 1 mo (your currency)</label><input id="mk1" type="number" min="0" step="0.01" value="2.00"></div>
+      <div><label for="mk3">Market 3 mo (your currency)</label><input id="mk3" type="number" min="0" step="0.01" value="4.99"></div>
+      <div><label for="mk6">Market 6 mo (your currency)</label><input id="mk6" type="number" min="0" step="0.01" value="10.99"></div>
+      <div><label for="mk12">Market 12 mo (your currency)</label><input id="mk12" type="number" min="0" step="0.01" value="12.52"></div>
     </div>
     <small>Cheapest seller listings from the latest run. Change them to what you see. Leave blank to skip the comparison.</small>
   </div>
@@ -121,12 +123,16 @@ var $=function(i){return document.getElementById(i)};
 var TERMS=[1,3,6,12];
 function n(id){var v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:NaN}
 function charm(p){ // round up to an attractive price ending in .99 / .49
+  if(whole())return Math.ceil(p-1e-9);
   var step=p<100?0.5:1;
   var r=Math.ceil(p/step-1e-9)*step-0.01;
   return +(r<p?r+step:r).toFixed(2);
 }
-function money(v){return '$'+v.toFixed(2)}
+function cur(){return ($('cur').value||'$').trim()}
+function money(v){return cur()+(cur()==='$'?v.toFixed(2):Math.round(v).toLocaleString('en-IN'))}
+function whole(){return cur()!=='$'}
 function charmDown(p){
+  if(whole())return Math.floor(p+1e-9);
   var step=p<100?0.5:1;
   var r=Math.ceil(p/step-1e-9)*step-0.01;
   while(r>p+1e-9)r-=step;
@@ -138,8 +144,15 @@ function calc(){
   var box=$('plans');box.textContent='';
   var vb=$('viab');if(vb){vb.hidden=true;vb.textContent=''}
   var lossN=0,mkN=0;
-  if([acct,extra,annual,seats,occ,mind,m,fee,fix,sup,inc,clm,ref].some(isNaN)||m>=0.8||seats<1||occ<=0){
-    box.textContent='Enter valid numbers (margin under 80%, at least 1 customer).';return}
+  var markup=$('basis').value==='markup';
+  if(markup&&isFinite(m))m=m/(1+m);                 // 100% markup = 50% margin
+  var bad=[];
+  [['Account cost / month',acct],['Account cost / year',annual],['Extra Member',extra],['Customers sharing',seats],['Seats filled',occ],['Minimum discount',mind],['Target profit',m],['Payment fee',fee],['Fixed fee',fix],['Support cost',sup],['Price-increase allowance',inc],['Warranty claim chance',clm],['Average refund',ref]].forEach(function(x){if(isNaN(x[1]))bad.push(x[0])});
+  var why=[];
+  if(bad.length)why.push('Check these fields (blank or negative): '+bad.join(', ')+'.');
+  if(!bad.length&&m>=0.8)why.push('Target profit is too high: a margin of 80% or more cannot be reached after fees. Switch "Profit is measured as" to Markup on cost (100% markup = a 50% margin).');
+  if(!bad.length&&(seats<1||occ<=0))why.push('Enter at least 1 customer and a seat-filled percentage above 0.');
+  if(why.length){box.textContent=why.join(' ');return}
   var d=seats*occ;
   TERMS.forEach(function(T){
     var perCust=((T===12?annual/12:acct)+extra)/d;         // your cost per customer-month
@@ -175,7 +188,7 @@ function calc(){
   });
   if(vb&&mkN>0){vb.hidden=false;vb.textContent=lossN===mkN?'Not viable at market prices: the market price is below your break-even for every term. Selling at those prices loses money, and your cost-based prices below are well above what buyers can find elsewhere.':lossN>0?'Mixed: the market price is below your break-even for '+lossN+' of '+mkN+' terms. Check each plan before selling.':'Market prices are above your break-even for every term, so a profit is possible at or near market.'}
 }
-['mk1','mk3','mk6','mk12','acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
+['basis','cur','mk1','mk3','mk6','mk12','acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
 $('copy').addEventListener('click',function(){
   var t=['TASK: Research thoroughly and search the web properly. Do not answer from memory. Today is '+new Date().toISOString().slice(0,10)+'.',
    'Service: '+$('svc').value+'. Official website: '+($('url').value||'not given - find the official regional site')+'. Country: '+$('cty').value+'. Package/tier: '+$('tier').value+'. Add-ons (optional): '+($('addons').value||'none')+'.',
