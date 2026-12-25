@@ -189,11 +189,19 @@ function getPath(o,p){return p.split('.').reduce(function(a,k){return a==null?un
 function setPath(o,p,v){var ks=p.split('.'),a=o;for(var i=0;i<ks.length-1;i++){a=a[ks[i]];if(a==null)return false}a[ks[ks.length-1]]=v;return true}
 function link(url,text){return isHttps(url)?h('a',{href:url,target:'_blank',rel:'noopener noreferrer',text:text||url}):h('span',{text:text||url||'(no link)'})}
 function validCur(c){return typeof c==='string'&&/^[A-Za-z]{3}$/.test(c.trim())}
-function decimals(cur){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits}catch(e){return 2}}
+var WHOLE_CUR=['INR','JPY','KRW','PHP','NGN','PKR','LKR','NPR','IDR','VND','CLP'];
+function decimals(cur){if(WHOLE_CUR.indexOf(String(cur||'').toUpperCase())>=0)return 0;try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits}catch(e){return 2}}
 function money(v,cur){
   if(!isFinite(v))return '—';
-  try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur}).format(v)}
-  catch(e){return v.toFixed(2)+' '+(cur||'')}
+  var dd=decimals(cur);
+  try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur,minimumFractionDigits:dd,maximumFractionDigits:dd}).format(v)}
+  catch(e){return v.toFixed(dd)+' '+(cur||'')}
+}
+/* Rupee prices: USD to ask on PayPal so the full rupee price arrives after PayPal's commission, rounded up to the cent. */
+function usdOnPayPal(inr,q){
+  var rate=Number(q.seller.paypalRate),fee=Number(q.seller.feePct)/100;
+  if(!(inr>0)||!(rate>0)||!(fee>=0&&fee<1))return NaN;
+  return Math.ceil(inr/(rate*(1-fee))*100-1e-6)/100;
 }
 function pct(v){return isFinite(v)?(v*100).toFixed(1)+'%':'—'}
 function announce(t){var l=$('#live');l.textContent='';setTimeout(function(){l.textContent=t},30)}
@@ -211,7 +219,7 @@ function blankQuote(){
   var t=nowISO();
   return {
     id:uid(),name:'',createdAt:t,updatedAt:t,
-    req:{service:'',country:'',tier:'',url:'',sellCurrency:'',margin:25,
+    req:{service:'',country:'',tier:'',url:'',sellCurrency:'',margin:25,basis:'margin',
       warrantyCoverage:'standard',warrantyCustomMonths:2,responseHours:24,replaceHours:72,addons:[]},
     research:{state:'none',via:'',receivedAt:'',checkedOn:'',officialUrl:'',serviceEcho:'',facts:[],sources:[],notes:[],messages:[]},
     sharing:{classification:'unclear',slots:'',slotsStatus:'unknown',summary:'',restrictions:'',quote:'',sourceUrl:'',checkedOn:'',confirmed:false},
@@ -219,7 +227,7 @@ function blankQuote(){
       plan:{name:'',periodMonths:1,introPrice:'',introPeriods:0,standardPrice:'',status:'unknown',sourceUrl:'',checkedOn:'',promoNotes:''},
       tax:{rate:'',included:true,recoverable:false,status:'unknown'},
       minCommitMonths:0,wholePeriods:true,slotsSold:1,occupancy:100,addons:{}},
-    seller:{feePct:3,feeFixed:'',supportPerMonth:'',increasePct:8,claimRatePct:1.5,refundSharePct:50,replacementCost:'',minDiscountPct:10,minMarginPct:10},
+    seller:{paypalRate:88.31,feePct:3,feeFixed:'',supportPerMonth:'',increasePct:8,claimRatePct:1.5,refundSharePct:50,replacementCost:'',minDiscountPct:10,minMarginPct:10},
     offers:[]
   };
 }
@@ -259,6 +267,7 @@ function normalizeQuote(raw){
   q.costs.tax.status=oneOf(q.costs.tax.status,st,'unknown');
   q.costs.providerCurrency=validCur(q.costs.providerCurrency)?q.costs.providerCurrency.trim().toUpperCase():'';
   q.req.sellCurrency=validCur(q.req.sellCurrency)?q.req.sellCurrency.trim().toUpperCase():'';
+  q.req.basis=oneOf(q.req.basis,['margin','markup'],'margin');
   q.costs.addons={};
   var rc=raw.costs&&raw.costs.addons&&typeof raw.costs.addons==='object'?raw.costs.addons:{};
   q.req.addons.forEach(function(a){
@@ -384,8 +393,11 @@ function calc(q){
   if(!(occ>=1&&occ<=100))e.push('Occupancy must be between 1 and 100%.');
   var avail=num(q.sharing.slots);
   if(isFinite(avail)&&seats>avail)e.push('You plan to sell '+seats+' seats but only '+avail+' eligible member slot(s) are recorded.');
-  var mg=num(r.margin);if(r.margin==='')mg=25;var margin=mg/100;
-  if(!(margin>=0&&margin<0.9))e.push('Target margin must be between 0% and 90%.');
+  var mg=num(r.margin);if(r.margin==='')mg=25;
+  var markupBasis=r.basis==='markup';
+  var margin=markupBasis?mg/(100+mg):mg/100;   /* markup k on cost = margin k/(1+k) on price */
+  if(markupBasis&&!(mg>=0))e.push('Target markup must be 0% or more.');
+  if(!(margin>=0&&margin<0.9))e.push(markupBasis?'Target markup must be below 900% (a margin of 90% or more cannot be met).':'Target margin must be between 0% and 90%.');
   var feePct=num(s.feePct)/100;if(!(feePct>=0&&feePct<0.3))e.push('Payment fee % must be between 0 and 30.');
   var inc=num(s.increasePct)/100;if(!(inc>=0&&inc<=1))e.push('Price-increase allowance must be between 0 and 100% per year.');
   var claim=num(s.claimRatePct)/100;if(!(claim>=0&&claim<=0.5))e.push('Warranty claim rate must be between 0 and 50% per warranty month.');
@@ -720,8 +732,9 @@ function buildResearchTab(){
   ));
   c1.append(h('div',{class:'grid',style:'margin-top:.75rem'},
     rf('req.url','Official website URL (optional)',{type:'url',rules:{url:true},hint:'Leave blank and the research will look for the official regional website.',max:300,inputmode:'url'}),
-    rf('req.sellCurrency','Selling currency (optional)',{upper:true,rules:{currency:true},hint:'3-letter code. Blank = same as the provider’s currency.',max:3,placeholder:'e.g. USD'}),
-    rf('req.margin','Target profit margin (%)',{type:'number',min:0,max:90,rules:{min:0,max:90},hint:'Profit as a share of the selling price. Optional; default 25.'})
+    rf('req.sellCurrency','Selling currency (optional)',{upper:true,rules:{currency:true},hint:'3-letter ISO code, e.g. USD, INR, GBP. Blank = same as the provider’s currency. INR also shows the USD to ask on PayPal.',max:3,placeholder:'e.g. USD'}),
+    rf('req.basis','Profit is',{type:'select',options:[['margin','Margin on price'],['markup','Markup on cost']],hint:'Markup is added to your cost: 30% = cost × 1.3, 100% = double. Margin is the share of the selling price you keep (100% markup = 50% margin).',rerender:function(){renderPricingIfVisible()}}),
+    rf('req.margin','Target profit (%)',{type:'number',min:0,max:900,rules:{min:0,max:900},hint:'Margin: below 90. Markup: below 900. Optional; default 25.'})
   ));
   form.append(c1);
 
@@ -922,13 +935,13 @@ function buildBrief(q){
     '- Package / tier: '+(r.tier||'(not given)'),
     '- Add-ons (name x quantity): '+(r.addons.length?r.addons.map(function(a){return (a.name||'unnamed')+' x '+a.qty}).join('; '):'none'),
     '- Official website hint: '+(r.url||'none given — find the official website for this country/region'),
-    '- Seller currency (context only): '+(r.sellCurrency||'not specified'),
+    '- Seller currency: '+(r.sellCurrency||'not specified')+(r.sellCurrency?' (give every seller price in this currency, exactly as listed for the country; never convert from another currency)':''),
     '',
     'FIND, WITH A SOURCE LINK AND THE DATE CHECKED FOR EACH ITEM',
     '1. Package price per billing period in the local currency, billing period length, promotional/introductory price and how many periods it lasts, the renewal (standard) price, tax treatment (included or added, and rate), and any minimum commitment.',
     '2. Price and billing period of each requested add-on, and any maximum quantity.',
     '3. Sharing rules: the number of eligible member slots on this tier, who is eligible (e.g. same household), and what the terms say about sharing, reselling or commercial use. Profiles and simultaneous streams are NOT resale licences. Classify as one of: resale-authorized, member-sharing-permitted, sharing-restricted, resale-prohibited, unclear. Quote the relevant wording briefly.',
-    '4. Comparable offers a customer could buy instead: the official direct price and other publicly verifiable offers, with price, currency and term in months.',
+    '4. Comparable offers a customer could buy instead: the official direct price and other publicly verifiable offers, with price, currency and term in months. Run several different searches and open the listing pages. Do NOT count gift cards, vouchers, top-up codes or licence keys (the buyer gets their own account, not shared access), listings that are out of stock, or listings whose price is not visible on the page.',
     '',
     'RULES',
     '- Prefer official regional pages. Use status "verified" only when you read the value on a cited https page today; otherwise "assumption" or "unknown".',
@@ -1274,6 +1287,7 @@ function renderCosts(){
   var c5=h('div',{class:'card'},h('h3',{text:'Seller costs, reserves & allowances'}),
     h('p',{class:'small'},h('span',{class:'badge b-assumption',text:'⚠ Assumptions'}),' These are your estimates, not verified facts. Leave a blank where noted to use an automatic allowance.'),
     h('div',{class:'grid'},
+      fieldEl({path:'seller.paypalRate',label:'Rupees per US dollar for PayPal (INR only)',type:'number',min:0,rules:{min:0},hint:'Used with the payment fee above to show the USD to ask on PayPal when selling in INR.'}),
       fieldEl({path:'seller.feePct',label:'Payment processing fee (% of price)',type:'number',min:0,max:30,rules:{required:true,min:0,max:30}}),
       fieldEl({path:'seller.feeFixed',label:'Fixed payment fee per sale',type:'number',min:0,rules:{min:0},hint:'In selling currency. Blank = 0.'}),
       fieldEl({path:'seller.supportPerMonth',label:'Support cost per customer per month',type:'number',min:0,rules:{min:0},hint:'In selling currency. Blank = automatic 5% of provider cost.'}),
@@ -1294,7 +1308,8 @@ function buildPricingShell(){
   p.append(h('h2',{text:'Pricing & Warranty'}));
   p.append(h('div',{class:'card'},h('div',{class:'grid'},
     fieldEl({path:'req.warrantyCoverage',idSuffix:'p',label:'Preferred seller warranty',type:'select',options:[['basic','Basic – 1 month'],['standard','Standard – half the term'],['full','Full term'],['custom','Custom months (set on Research tab)']],rerender:function(){applyConditionals()}}),
-    fieldEl({path:'req.margin',idSuffix:'p',label:'Target profit margin (%)',type:'number',min:0,max:90,rules:{min:0,max:90}}))));
+    fieldEl({path:'req.basis',idSuffix:'p',label:'Profit is',type:'select',options:[['margin','Margin on price'],['markup','Markup on cost']]}),
+    fieldEl({path:'req.margin',idSuffix:'p',label:'Target profit (%)',type:'number',min:0,max:900,rules:{min:0,max:900}}))));
   p.append(h('div',{id:'pricingBody'}));
 }
 function banner(level,title,text){return h('div',{class:'banner '+level,role:'status'},h('strong',{text:title}),text)}
@@ -1332,12 +1347,13 @@ function renderPricing(){
     var c=h('article',{class:'pcard','aria-label':t.T+' month offer'});
     c.append(h('h3',null,t.T+' months',h('span',{class:'badge '+v[0],text:v[1]})));
     c.append(h('div',{class:'big-price',text:money(o.rec,cur)}));
+    if(cur==='INR'){var uu=usdOnPayPal(o.rec,q);if(isFinite(uu))c.append(h('p',{class:'monthly',text:'Ask on PayPal: USD '+uu.toFixed(2)+' (rate '+q.seller.paypalRate+', fee '+q.seller.feePct+'%)'}))}
     c.append(h('p',{class:'monthly',text:'≈ '+money(o.monthly,cur)+' per month · '+o.label+' warranty ('+o.months+' mo)'}));
     var dl=h('dl',{class:'kv'});
     var row=function(k,val){dl.append(h('dt',{text:k}),h('dd',null,val))};
     row('Break-even price',money(o.breakEven,cur));
     row('Estimated profit',money(o.profit,cur));
-    row('Profit margin',pct(o.margin)+' (target '+q.req.margin+'%)');
+    row('Profit margin',pct(o.margin)+(q.req.basis==='markup'?' (markup target '+q.req.margin+'%)':' (target '+q.req.margin+'%)'));
     row('Profit if reserves unused',money(o.profitIfUnused,cur));
     row('Official direct price',money(t.direct,cur)+(t.directVerified?'':' (unverified)'));
     if(o.saveDirect)row('You save vs direct',money(o.saveDirect.amt,cur)+' ('+pct(o.saveDirect.pct)+')'+(o.saveDirect.verified?'':' *'));
