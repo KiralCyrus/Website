@@ -70,6 +70,8 @@ a{color:var(--accent)}
       <div><label for="seats">Customers sharing one account</label><select id="seats"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select><small>Starts at 1. Pick 2, 3, 4 or more only if the service's own rules allow that many people on one account (streams are not buyers). <span class="disney">Disney+ Premium: about 4 streams, assumed.</span> Confirm on the official page.</small></div>
       <div><label for="streams">Streams at the same time (this package)</label><input id="streams" type="number" step="1" min="1" max="10" placeholder="optional"><small>From the service's own plans page, for this exact package. Leave blank if unknown.</small></div>
       <div><label for="snote">Streaming rule (optional)</label><input id="snote" placeholder="e.g. 1 stream at a time, household only"><small>The service's own wording about simultaneous streams and household rules.</small></div>
+      <div><label for="psurl">Price source page (optional)</label><input id="psurl" placeholder="https://..."><small>The service's own page where you read the price.</small></div>
+      <div><label for="psquote">Price source quote (optional)</label><input id="psquote" maxlength="250" placeholder="the exact words and price shown there"><small>Helps you check the price later.</small></div>
       <div><label for="occ">Average seats filled (%)</label><input id="occ" type="number" min="10" max="100" value="85"><small>Empty seats raise your cost per customer.</small></div>
       <div><label for="mind">Minimum discount vs official (%)</label><input id="mind" type="number" min="0" max="90" value="40"><small>Buyers of a shared login expect a big saving.</small></div>
       <div><label for="margin">Target profit (%)</label><input id="margin" type="number" min="0" max="500" value="30"></div>
@@ -100,6 +102,7 @@ a{color:var(--accent)}
   </div>
 
   <div class="note" id="streambox" role="note" hidden></div>
+  <div class="note" id="sourcebox" role="note" hidden></div>
 
   <div class="note generic" role="note" hidden><b>Check before you sell.</b> Streaming and music services normally allow use within your own household only. Splitting one account across several customers usually goes beyond that and can get the account closed and leave you owing refunds. Read the service's own terms first. The prices below are a financial model, not permission.</div>
 
@@ -187,6 +190,21 @@ function syncView(){
       sb.appendChild(w);
     }
   }else sb.hidden=true;
+  var pb=$('sourcebox'),pu=($('psurl').value||'').trim(),pq=($('psquote').value||'').trim(),pm=parseFloat($('acct').value),py=parseFloat($('annual').value);
+  pb.textContent='';
+  var odd=pm>0&&py>0&&(py/pm<6||py/pm>12.5);
+  if(/^https:\/\//i.test(pu)||odd){
+    pb.hidden=false;
+    if(/^https:\/\//i.test(pu)){
+      var pt=document.createElement('b');pt.textContent='Price source: ';pb.appendChild(pt);
+      pb.appendChild(document.createTextNode((pq?'\u201C'+pq+'\u201D ':'')+pu));
+    }
+    if(odd){
+      var pw=document.createElement('div');pw.className='bad';
+      pw.textContent='Check these prices: the yearly price is '+(py/pm).toFixed(1)+' times the monthly price, which is unusual. Check the service\'s own page.';
+      pb.appendChild(pw);
+    }
+  }else pb.hidden=true;
 }
 function charmDown(p){
   if(whole())return Math.floor(p+1e-9);
@@ -250,7 +268,7 @@ function calc(){
   });
   if(vb&&mkN>0){vb.hidden=false;vb.textContent=lossN===mkN?'Not viable at market prices: the market price is below your break-even for every term. Selling at those prices loses money, and your cost-based prices below are well above what buyers can find elsewhere.':lossN>0?'Mixed: the market price is below your break-even for '+lossN+' of '+mkN+' terms. Check each plan before selling.':'Market prices are above your break-even for every term, so a profit is possible at or near market.'}
 }
-['basis','cur','rate','pfee','svc','tier','streams','snote','mk1','mk3','mk6','mk12','acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
+['basis','cur','rate','pfee','svc','tier','streams','snote','psurl','psquote','mk1','mk3','mk6','mk12','acct','extra','annual','seats','occ','mind','margin','fee','fix','sup','inc','clm','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
 $('cur').addEventListener('change',calc);
 $('cur').addEventListener('input',function(){ // Disney+ example market prices are in dollars: clear them when the currency changes
   if(cur()!=='$')['mk1','mk3','mk6','mk12'].forEach(function(i){if($(i).value===DISNEY_DEF[i])$(i).value=''});
@@ -278,9 +296,9 @@ $('copy').addEventListener('click',function(){
    '4. Streaming limit: how many streams can play at the same time on this exact package (a number), whether more than one is allowed at all, and any household or location rule, in the service\'s own wording with the page it comes from.',
    '5. Market check: what sellers publicly charge for shared access for 1, 3, 6 and 12 months. Do several different searches (for example the service name with "shared account", "profile", "1 month", "6 months", "12 months", "GamsGo", "G2A", "Eneba", "Z2U") and open the listing pages. Only report listings you actually opened. A blog post or price guide is not a listing. A listing is NOT comparable if it is a gift card, voucher, top-up code or licence key (the buyer gets their own account, not shared access), if it is out of stock, or if you could not see its price on the page. Give each listing\'s seller, link, length, price in '+iso+' as listed, and warranty.',
    '',
-   'RULES: Give a source link and the date checked for every price. If official pages conflict, say so and say which you trust and why. Check that figures are current and not from old articles. Mark each fact VERIFIED (read on a cited page today) or NOT FOUND. Never invent prices or links.',
+   'RULES: Take official prices only from the service\'s own current page for this country, never from news, blogs, resellers or older pages. Give a source link and the date checked for every price. If official pages conflict, say so and say which you trust and why. Check that figures are current and not from old articles. Mark each fact VERIFIED (read on a cited page today) or NOT FOUND. Never invent prices or links.',
    '',
-   'END WITH A SHORT SUMMARY I CAN TYPE INTO MY CALCULATOR, one line each, numbers only except the streaming rule, which is one sentence (use NOT FOUND if missing): monthly price; yearly price; extra member monthly price; people allowed to share; streams that can play at the same time on this exact package; the service\'s own streaming rule in one sentence; middle price of comparable seller listings for 1, 3, 6 and 12 months.'].join('\n');
+   'END WITH A SHORT SUMMARY I CAN TYPE INTO MY CALCULATOR, one line each, numbers only except the streaming rule, which is one sentence (use NOT FOUND if missing): monthly price; yearly price; extra member monthly price; people allowed to share; streams that can play at the same time on this exact package; the service\'s own streaming rule in one sentence; the page address where you read the official price and the exact words and price shown there; middle price of comparable seller listings for 1, 3, 6 and 12 months.'].join('\n');
   var ok=function(){$('copied').textContent=' Copied.'},no=function(){$('copied').textContent=' Copy was blocked — select the text manually.';};
   try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}
 });
