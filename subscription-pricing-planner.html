@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Subscription Pricing Planner</title>
+<meta name="claude:search" content="A tabbed pricing calculator for resellers of shared subscription access. Enter a service, region, tier and add-ons, import researched provider prices, and see recommended 3, 6 and 12 month selling prices with break-even, profit margin, savings, warranty terms and risks. Saves quotes locally with JSON export and import. Also known as a subscription resale price planner or quote calculator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Research subscription package costs and recommend shared-access selling prices for 3, 6 and 12 months, with warranty terms, break-even, margin and savings.">
 <style>
@@ -57,6 +58,9 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 .btn.big{min-height:56px;padding:.75rem 1.6rem;font-size:1.1rem;box-shadow:0 2px 8px rgba(11,92,173,.35)}
 .btn.danger{border-color:var(--bad);color:var(--bad)}
+.quick{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .5rem}
+.quick .btn{min-width:44px;padding:.4rem .8rem}
+.quick .btn[aria-pressed=true]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .row.end{justify-content:flex-end}
@@ -1278,9 +1282,17 @@ function renderCosts(){
   });
   p.append(c3);
 
+  var seatsField=fieldEl({path:'costs.slotsSold',label:'Customers sharing one provider account',type:'number',min:1,max:1000,step:1,rules:{required:true,int:true,min:1,max:1000},hint:'1 = each customer carries the full account cost. More than 1 requires eligible slots (Research tab). Use the buttons for 1 to 6, or type any other number.'});
+  var seatsInput=seatsField.querySelector('input'),quick=h('div',{class:'quick',role:'group','aria-label':'Quick choice: customers sharing one account'});
+  function syncQuick(){Array.prototype.forEach.call(quick.children,function(b){b.setAttribute('aria-pressed',String(seatsInput.value===b.textContent))})}
+  [1,2,3,4,5,6].forEach(function(n){
+    quick.append(h('button',{type:'button',class:'btn',text:String(n),'aria-pressed':'false',onclick:function(){seatsInput.value=String(n);seatsInput.dispatchEvent(new Event('input',{bubbles:true}));syncQuick()}}));
+  });
+  seatsInput.addEventListener('input',syncQuick);
+  seatsField.insertBefore(quick,seatsInput);syncQuick();
   var c4=h('div',{class:'card'},h('h3',{text:'Seats and occupancy'}),
     h('div',{class:'grid'},
-      fieldEl({path:'costs.slotsSold',label:'Customers sharing one provider account',type:'number',min:1,max:1000,step:1,rules:{required:true,int:true,min:1,max:1000},hint:'1 = each customer carries the full account cost. More than 1 requires eligible slots (Research tab).'}),
+      seatsField,
       fieldEl({path:'costs.occupancy',label:'Average seat occupancy (%)',type:'number',min:1,max:100,rules:{required:true,min:1,max:100},hint:'Empty seats raise cost per customer.'})));
   p.append(c4);
 
